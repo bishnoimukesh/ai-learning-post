@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 7: The Context Window · AI Engineering in 90 days</title>
+<meta name="description" content="Explain what the context window is, what fills it, what happens when it overflows, and the basic strategies AI engineers use to manage it.">
+<meta property="og:type" content="article"><meta property="og:title" content="Day 7: The Context Window · AI Engineering in 90 days">
+<meta property="og:description" content="Explain what the context window is, what fills it, what happens when it overflows, and the basic strategies AI engineers use to manage it."><meta property="og:url" content="https://bishnoimukesh.github.io/ai-learning-post/day-07/">
+<meta property="og:image" content="https://bishnoimukesh.github.io/ai-learning-post/day-07/image.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23EA8417'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#FBF8F3;--ink:#1d1a17;--muted:#6E6C6C;--line:#E7DED2;--o:#EA8417;--od:#C84D00;--peach:#FCCC9D;--lp:#FBE5CD}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.68 "Inter","Segoe UI",system-ui,-apple-system,sans-serif}
+a{color:var(--od);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--o)}
+.top{border-bottom:1px solid var(--line);background:#fff8}
+.top .in{max-width:860px;margin:0 auto;padding:14px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px}
+.brand{font-weight:800;color:var(--ink);text-decoration:none}
+.brand span{color:var(--o)}
+.top nav a{margin-left:16px;color:var(--muted);text-decoration:none;font-weight:600}
+.top nav a:hover{color:var(--od)}
+main{max-width:860px;margin:0 auto;padding:28px 22px 40px}
+h1{font-size:2.3rem;line-height:1.15;margin:.2em 0 .4em;letter-spacing:-.02em}
+h2{font-size:1.45rem;margin:2.2em 0 .6em;padding-top:.6em;border-top:2px solid var(--line)}
+h3{font-size:1.15rem;margin:1.6em 0 .4em}
+hr{display:none}
+img{max-width:100%;height:auto}
+main > p:first-of-type img, .hero-img{display:block;width:min(460px,100%);margin:8px auto 24px;border-radius:14px;box-shadow:0 12px 40px rgba(60,40,20,.15)}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.93rem;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+th{background:var(--lp)}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",monospace;font-size:.88em;background:#F1EBE2;padding:.12em .36em;border-radius:5px}
+pre{background:#16130F;color:#EDE4D8;padding:16px 18px;border-radius:12px;overflow-x:auto;line-height:1.5;font-size:.86rem}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+.codehilite{background:#16130F;border-radius:12px;margin:1em 0}
+.codehilite pre{margin:0}
+blockquote{margin:1em 0;padding:.4em 1em;border-left:4px solid var(--o);background:#fff;color:#3b3631}
+.meta{background:#fff;border:1px solid var(--line);border-left:5px solid var(--o);border-radius:10px;padding:12px 16px;font-size:.95rem}
+.meta p{margin:.2em 0}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:3em;padding-top:1.2em;border-top:2px solid var(--line);font-weight:600}
+.pager a{text-decoration:none}
+footer{max-width:860px;margin:0 auto;padding:18px 22px 40px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+footer b{color:var(--od)}
+.hero{padding:10px 0 6px}
+.hero .kick{font-weight:800;letter-spacing:.14em;font-size:13px;color:var(--od)}
+.hero p.lead{font-size:1.15rem;color:#3b3631;max-width:640px}
+.bar{height:10px;background:#EFE7DC;border-radius:6px;overflow:hidden;margin:14px 0 4px;max-width:420px}
+.bar span{display:block;height:100%;background:var(--o)}
+.small{font-size:14px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;margin-top:26px}
+.card{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:var(--ink);transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(60,40,20,.12);color:var(--ink)}
+.card img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-bottom:1px solid var(--line)}
+.card .t{padding:12px 14px 14px}
+.card .d{font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--od)}
+.card .n{font-weight:700;line-height:1.3;margin-top:3px}
+.card .l{font-size:13px;color:var(--muted);margin-top:4px}
+@media (max-width:600px){body{font-size:16px}h1{font-size:1.8rem}.top nav a{margin-left:10px}}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #49483e }
+.codehilite { background: #272822; color: #F8F8F2 }
+.codehilite .c { color: #959077 } /* Comment */
+.codehilite .err { color: #ED007E; background-color: #1E0010 } /* Error */
+.codehilite .esc { color: #F8F8F2 } /* Escape */
+.codehilite .g { color: #F8F8F2 } /* Generic */
+.codehilite .k { color: #66D9EF } /* Keyword */
+.codehilite .l { color: #AE81FF } /* Literal */
+.codehilite .n { color: #F8F8F2 } /* Name */
+.codehilite .o { color: #FF4689 } /* Operator */
+.codehilite .x { color: #F8F8F2 } /* Other */
+.codehilite .p { color: #F8F8F2 } /* Punctuation */
+.codehilite .ch { color: #959077 } /* Comment.Hashbang */
+.codehilite .cm { color: #959077 } /* Comment.Multiline */
+.codehilite .cp { color: #959077 } /* Comment.Preproc */
+.codehilite .cpf { color: #959077 } /* Comment.PreprocFile */
+.codehilite .c1 { color: #959077 } /* Comment.Single */
+.codehilite .cs { color: #959077 } /* Comment.Special */
+.codehilite .gd { color: #FF4689 } /* Generic.Deleted */
+.codehilite .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+.codehilite .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #FF4689 } /* Generic.Error */
+.codehilite .gh { color: #F8F8F2 } /* Generic.Heading */
+.codehilite .gi { color: #A6E22E } /* Generic.Inserted */
+.codehilite .go { color: #66D9EF } /* Generic.Output */
+.codehilite .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #959077 } /* Generic.Subheading */
+.codehilite .gt { color: #66D9EF } /* Generic.Traceback */
+.codehilite .kc { color: #66D9EF } /* Keyword.Constant */
+.codehilite .kd { color: #66D9EF } /* Keyword.Declaration */
+.codehilite .kn { color: #FF4689 } /* Keyword.Namespace */
+.codehilite .kp { color: #66D9EF } /* Keyword.Pseudo */
+.codehilite .kr { color: #66D9EF } /* Keyword.Reserved */
+.codehilite .kt { color: #66D9EF } /* Keyword.Type */
+.codehilite .ld { color: #E6DB74 } /* Literal.Date */
+.codehilite .m { color: #AE81FF } /* Literal.Number */
+.codehilite .s { color: #E6DB74 } /* Literal.String */
+.codehilite .na { color: #A6E22E } /* Name.Attribute */
+.codehilite .nb { color: #A6E22E } /* Name.Builtin */
+.codehilite .nc { color: #A6E22E } /* Name.Class */
+.codehilite .no { color: #66D9EF } /* Name.Constant */
+.codehilite .nd { color: #A6E22E } /* Name.Decorator */
+.codehilite .ni { color: #F8F8F2 } /* Name.Entity */
+.codehilite .ne { color: #A6E22E } /* Name.Exception */
+.codehilite .nf { color: #A6E22E } /* Name.Function */
+.codehilite .nl { color: #F8F8F2 } /* Name.Label */
+.codehilite .nn { color: #F8F8F2 } /* Name.Namespace */
+.codehilite .nx { color: #A6E22E } /* Name.Other */
+.codehilite .py { color: #F8F8F2 } /* Name.Property */
+.codehilite .nt { color: #FF4689 } /* Name.Tag */
+.codehilite .nv { color: #F8F8F2 } /* Name.Variable */
+.codehilite .ow { color: #FF4689 } /* Operator.Word */
+.codehilite .pm { color: #F8F8F2 } /* Punctuation.Marker */
+.codehilite .w { color: #F8F8F2 } /* Text.Whitespace */
+.codehilite .mb { color: #AE81FF } /* Literal.Number.Bin */
+.codehilite .mf { color: #AE81FF } /* Literal.Number.Float */
+.codehilite .mh { color: #AE81FF } /* Literal.Number.Hex */
+.codehilite .mi { color: #AE81FF } /* Literal.Number.Integer */
+.codehilite .mo { color: #AE81FF } /* Literal.Number.Oct */
+.codehilite .sa { color: #E6DB74 } /* Literal.String.Affix */
+.codehilite .sb { color: #E6DB74 } /* Literal.String.Backtick */
+.codehilite .sc { color: #E6DB74 } /* Literal.String.Char */
+.codehilite .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #E6DB74 } /* Literal.String.Doc */
+.codehilite .s2 { color: #E6DB74 } /* Literal.String.Double */
+.codehilite .se { color: #AE81FF } /* Literal.String.Escape */
+.codehilite .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+.codehilite .si { color: #E6DB74 } /* Literal.String.Interpol */
+.codehilite .sx { color: #E6DB74 } /* Literal.String.Other */
+.codehilite .sr { color: #E6DB74 } /* Literal.String.Regex */
+.codehilite .s1 { color: #E6DB74 } /* Literal.String.Single */
+.codehilite .ss { color: #E6DB74 } /* Literal.String.Symbol */
+.codehilite .bp { color: #A6E22E } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #A6E22E } /* Name.Function.Magic */
+.codehilite .vc { color: #F8F8F2 } /* Name.Variable.Class */
+.codehilite .vg { color: #F8F8F2 } /* Name.Variable.Global */
+.codehilite .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+.codehilite .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+.codehilite .il { color: #AE81FF } /* Literal.Number.Integer.Long */</style>
+</head><body>
+<header class="top"><div class="in"><a class="brand" href="../">AI Engineering <span>· 90 days</span></a>
+<nav><a href="../">All days</a><a href="../plan/">Plan</a><a href="https://github.com/bishnoimukesh/ai-learning-post">GitHub</a></nav></div></header>
+<main>
+<h1>Day 7: The Context Window</h1>
+<p><img alt="Day 7 infographic" src="image.png" /></p>
+<div class="meta"><p><strong>Roadmap Section:</strong> Introduction → Context Window (and "Capabilities / Context Length" under Pre-trained Models)<br><strong>Difficulty:</strong> Beginner<br><strong>Learning Objective:</strong> Explain what the context window is, what fills it, what happens when it overflows, and the basic strategies AI engineers use to manage it.</p></div>
+<hr />
+<h2>1. Understand the Topic</h2>
+<p>Day 6 explained tokens. The <strong>context window</strong> is how many tokens a model can work with <strong>in a single request</strong>.</p>
+<p>The roadmap describes it as the amount of text an LLM can process in one request, measured in tokens. It includes the system prompt, conversation history, retrieved documents and the model's own output as it generates. When the total exceeds the limit, older or lower-priority information has to be dropped, summarized or moved out of the active context. And a larger window doesn't guarantee the model uses all of it well.</p>
+<h3>Think of it as working memory, with a budget</h3>
+<div class="codehilite"><pre><span></span><code>┌──────────────────────── context window ────────────────────────┐
+│ system prompt │ conversation history │ documents / tool results │ user message │ → output │
+└────────────────────────────────────────────────────────────────┘
+</code></pre></div>
+
+<p>Everything the model "knows" about this request has to fit inside this box: instructions, history, data and the answer it's writing. Anything outside the box doesn't exist for the model.</p>
+<h3>The model has no memory between requests</h3>
+<p>LLM APIs are <strong>stateless</strong> (Day 4). A chat feels continuous because the app <strong>re-sends the whole conversation on every turn</strong>. That has two consequences:
+1. <strong>The context fills up as the chat goes on.</strong> Every user message and every reply is added to the next request.
+2. <strong>You pay for the history again and again.</strong> Turn 20 includes turns 1–19 as input. Total cost over a conversation grows much faster than the conversation itself.</p>
+<h3>How big are context windows?</h3>
+<p>They have grown a lot in a few years: from a few thousand tokens in early models, to 32K and 100K, to hundreds of thousands and <strong>1M tokens</strong> for some current models. Anthropic's docs, for example, list a 1M-token window for its newest Claude models and 200k for older ones. Sizes differ by model and provider (and sometimes by platform), so always check the model's documentation. Many APIs also set a separate <strong>maximum output</strong> limit (<code>max_tokens</code>).</p>
+<h3>What happens when you overflow?</h3>
+<p>Depending on the API and model, you might get:
+- <strong>an error</strong> (the request is rejected), or
+- <strong>a cut-off answer</strong> (generation stops when the window is full), or
+- <strong>silent forgetting</strong>, when a chat app drops the oldest messages to make room. Some chat interfaces manage context on a rolling "first in, first out" basis.</p>
+<h3>Bigger isn't automatically better</h3>
+<ul>
+<li><strong>Cost:</strong> you pay for every input token on every request.</li>
+<li><strong>Latency:</strong> more input means more computation before the first output token.</li>
+<li><strong>Quality:</strong> the <em>Lost in the Middle</em> study found models use information at the <strong>beginning or end</strong> of a long input best, and performance can drop when the key information sits in the <strong>middle</strong>.</li>
+</ul>
+<h3>Basic strategies (each gets its own day later)</h3>
+<table>
+<thead>
+<tr>
+<th>Strategy</th>
+<th>Idea</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Reserve output space</strong></td>
+<td>Input budget = window − max output tokens</td>
+</tr>
+<tr>
+<td><strong>Sliding window</strong></td>
+<td>Keep the system prompt + the most recent messages that fit</td>
+</tr>
+<tr>
+<td><strong>Summarize old turns</strong></td>
+<td>Replace old history with a short summary (Day 37)</td>
+</tr>
+<tr>
+<td><strong>Retrieve, don't stuff</strong></td>
+<td>Send only the relevant chunks of documents (RAG, Days 58–65)</td>
+</tr>
+<tr>
+<td><strong>Put key info at the edges</strong></td>
+<td>Important instructions and data at the start or end, not buried in the middle</td>
+</tr>
+<tr>
+<td><strong>Count before you send</strong></td>
+<td>Use the model's tokenizer or a token-counting API</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>2. Key Takeaways</h2>
+<ol>
+<li><strong>The context window is a shared token budget.</strong> The system prompt, history, documents, tool results, the new message and the model's output all have to fit in one request.</li>
+<li><strong>APIs are stateless, so history is re-sent every turn.</strong> The context fills up over a conversation, and total input tokens (and cost) grow much faster than the chat itself.</li>
+<li><strong>Manage it; don't just make it bigger.</strong> Large windows cost more, add latency, and models can miss information buried in the middle. Reserve output space, trim or summarize, retrieve selectively, and count tokens.</li>
+</ol>
+<hr />
+<h2>3. Practical Implementation</h2>
+<p><strong>Mini-project: watch a conversation fill the window</strong> (<a href="https://github.com/bishnoimukesh/ai-learning-post/blob/main/day-07/context_budget.py"><code>context_budget.py</code></a>). No installs needed.</p>
+<p>The script simulates a 25-turn support chat against a deliberately tiny <strong>2,000-token</strong> window, with 300 tokens reserved for the reply. Tokens are estimated with the English rule of thumb (1 token ≈ 4 characters). For each turn it compares:
+- <strong>naive:</strong> send the system prompt plus the entire history
+- <strong>trimmed:</strong> a sliding window that keeps the system prompt plus the most recent messages that fit</p>
+<div class="codehilite"><pre><span></span><code>python<span class="w"> </span>context_budget.py
+</code></pre></div>
+
+<p>My output (shortened):</p>
+<div class="codehilite"><pre><span></span><code>Context window: 2000 tokens (input budget 1700 + 300 reserved for output)
+
+turn | naive input | fits? | trimmed input | msgs kept
+   1 |         102 |   yes |           102 |    1 of 1
+  10 |         913 |   yes |           913 |   19 of 19
+  18 |        1641 |   yes |          1641 |   35 of 35
+  19 |        1732 |    NO |          1700 |   36 of 37
+  25 |        2278 |    NO |          1648 |   35 of 49
+Total input tokens sent over 25 turns: naive 29,686 vs trimmed 27,224
+</code></pre></div>
+
+<p>What to notice:
+- Each turn adds about 90 tokens, but the <strong>total input sent is about 13× the final conversation size</strong>, because history is re-sent every turn. (The naive total includes the requests that would have failed.)
+- From turn 19, the naive request no longer fits.
+- The sliding window stays under budget by <strong>forgetting the oldest messages</strong>. Turn 1's question is gone by the end.</p>
+<p>Then try:
+- Set <code>CONTEXT_WINDOW = 200_000</code> and see how many turns it takes to overflow.
+- Instead of dropping old messages, replace them with a one-line "summary" message and compare the token counts.
+- Put an important fact ("customer is a VIP") in turn 1 and check whether the trimmed version still contains it at turn 25.</p>
+<hr />
+<h2>4. Interview Preparation</h2>
+<p><strong>Q1. What is a context window, and what counts toward it?</strong>
+The context window is the maximum number of tokens a model can handle in a single request. It covers everything the model sees and produces:
+- the system prompt
+- the conversation history
+- retrieved documents and tool results
+- the current user message
+- the generated output (and, for reasoning models, their thinking tokens)</p>
+<p>If the total exceeds the limit, the request fails or the output is cut off. Anything not in the window is invisible to the model.</p>
+<p><strong>Q2. A chatbot gets slower, more expensive, and starts forgetting early details in long conversations. Why, and how would you fix it?</strong>
+LLM APIs are stateless, so the app re-sends the full history each turn. Input tokens grow every turn, which raises cost and latency, until the history no longer fits and older messages get dropped. Fixes:
+- Reserve output space.
+- Use a sliding window for recent turns.
+- Summarize older turns into a compact summary.
+- Store important facts (user preferences, IDs) separately and re-insert them.
+- Retrieve only relevant past messages or documents instead of sending everything.
+- Use prompt caching where supported to cut the cost of a repeated prefix.</p>
+<p><strong>Q3. If a model supports 1M tokens, why not just put all your documents in every request?</strong>
+- <strong>Cost:</strong> every input token is billed on every request.
+- <strong>Latency:</strong> more input means slower responses.
+- <strong>Quality:</strong> research such as <em>Lost in the Middle</em> shows models can miss information placed in the middle of long inputs, and irrelevant text can distract them.
+- <strong>Limits:</strong> you still hit the ceiling as data grows.</p>
+<p>Selecting the most relevant context (RAG, filtering, summarization) is usually cheaper, faster and more accurate. Large windows are best when the task truly needs the whole document at once.</p>
+<hr />
+<h2>5. Learning Resources</h2>
+<ul>
+<li><a href="https://www.ibm.com/think/topics/context-window">What is a context window? (IBM)</a>: a clear overview.</li>
+<li><a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">Context windows (Claude API docs)</a>: how history and output accumulate, window sizes by model, and overflow behavior.</li>
+<li><a href="https://arxiv.org/abs/2307.03172">Lost in the Middle: How Language Models Use Long Contexts (Liu et al.)</a>: why the position of information in a long prompt matters.</li>
+<li><a href="https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them">What are tokens and how to count them? (OpenAI Help)</a>: token limits and counting.</li>
+<li><a href="https://www.youtube.com/watch?v=TeQDr4DkLYo">Why LLMs get dumb (Context Windows Explained)</a>: a video linked from the roadmap.</li>
+</ul><div class="pager"><a href="../day-06/">← Day 6: Tokens &amp; Tokenization</a><a href="../day-08/">Day 8: Training vs Inference →</a></div>
+</main>
+<footer>Learning <b>AI Engineering</b> in public · notes, code and infographics · <a href="https://github.com/bishnoimukesh/ai-learning-post">source on GitHub</a></footer>
+</body></html>

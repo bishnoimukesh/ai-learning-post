@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 2: AI Engineer vs ML Engineer · AI Engineering in 90 days</title>
+<meta name="description" content="Explain how the two roles differ in starting point, daily work, skills and success metrics, and see where they overlap.">
+<meta property="og:type" content="article"><meta property="og:title" content="Day 2: AI Engineer vs ML Engineer · AI Engineering in 90 days">
+<meta property="og:description" content="Explain how the two roles differ in starting point, daily work, skills and success metrics, and see where they overlap."><meta property="og:url" content="https://bishnoimukesh.github.io/ai-learning-post/day-02/">
+<meta property="og:image" content="https://bishnoimukesh.github.io/ai-learning-post/day-02/image.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23EA8417'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#FBF8F3;--ink:#1d1a17;--muted:#6E6C6C;--line:#E7DED2;--o:#EA8417;--od:#C84D00;--peach:#FCCC9D;--lp:#FBE5CD}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.68 "Inter","Segoe UI",system-ui,-apple-system,sans-serif}
+a{color:var(--od);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--o)}
+.top{border-bottom:1px solid var(--line);background:#fff8}
+.top .in{max-width:860px;margin:0 auto;padding:14px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px}
+.brand{font-weight:800;color:var(--ink);text-decoration:none}
+.brand span{color:var(--o)}
+.top nav a{margin-left:16px;color:var(--muted);text-decoration:none;font-weight:600}
+.top nav a:hover{color:var(--od)}
+main{max-width:860px;margin:0 auto;padding:28px 22px 40px}
+h1{font-size:2.3rem;line-height:1.15;margin:.2em 0 .4em;letter-spacing:-.02em}
+h2{font-size:1.45rem;margin:2.2em 0 .6em;padding-top:.6em;border-top:2px solid var(--line)}
+h3{font-size:1.15rem;margin:1.6em 0 .4em}
+hr{display:none}
+img{max-width:100%;height:auto}
+main > p:first-of-type img, .hero-img{display:block;width:min(460px,100%);margin:8px auto 24px;border-radius:14px;box-shadow:0 12px 40px rgba(60,40,20,.15)}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.93rem;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+th{background:var(--lp)}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",monospace;font-size:.88em;background:#F1EBE2;padding:.12em .36em;border-radius:5px}
+pre{background:#16130F;color:#EDE4D8;padding:16px 18px;border-radius:12px;overflow-x:auto;line-height:1.5;font-size:.86rem}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+.codehilite{background:#16130F;border-radius:12px;margin:1em 0}
+.codehilite pre{margin:0}
+blockquote{margin:1em 0;padding:.4em 1em;border-left:4px solid var(--o);background:#fff;color:#3b3631}
+.meta{background:#fff;border:1px solid var(--line);border-left:5px solid var(--o);border-radius:10px;padding:12px 16px;font-size:.95rem}
+.meta p{margin:.2em 0}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:3em;padding-top:1.2em;border-top:2px solid var(--line);font-weight:600}
+.pager a{text-decoration:none}
+footer{max-width:860px;margin:0 auto;padding:18px 22px 40px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+footer b{color:var(--od)}
+.hero{padding:10px 0 6px}
+.hero .kick{font-weight:800;letter-spacing:.14em;font-size:13px;color:var(--od)}
+.hero p.lead{font-size:1.15rem;color:#3b3631;max-width:640px}
+.bar{height:10px;background:#EFE7DC;border-radius:6px;overflow:hidden;margin:14px 0 4px;max-width:420px}
+.bar span{display:block;height:100%;background:var(--o)}
+.small{font-size:14px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;margin-top:26px}
+.card{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:var(--ink);transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(60,40,20,.12);color:var(--ink)}
+.card img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-bottom:1px solid var(--line)}
+.card .t{padding:12px 14px 14px}
+.card .d{font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--od)}
+.card .n{font-weight:700;line-height:1.3;margin-top:3px}
+.card .l{font-size:13px;color:var(--muted);margin-top:4px}
+@media (max-width:600px){body{font-size:16px}h1{font-size:1.8rem}.top nav a{margin-left:10px}}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #49483e }
+.codehilite { background: #272822; color: #F8F8F2 }
+.codehilite .c { color: #959077 } /* Comment */
+.codehilite .err { color: #ED007E; background-color: #1E0010 } /* Error */
+.codehilite .esc { color: #F8F8F2 } /* Escape */
+.codehilite .g { color: #F8F8F2 } /* Generic */
+.codehilite .k { color: #66D9EF } /* Keyword */
+.codehilite .l { color: #AE81FF } /* Literal */
+.codehilite .n { color: #F8F8F2 } /* Name */
+.codehilite .o { color: #FF4689 } /* Operator */
+.codehilite .x { color: #F8F8F2 } /* Other */
+.codehilite .p { color: #F8F8F2 } /* Punctuation */
+.codehilite .ch { color: #959077 } /* Comment.Hashbang */
+.codehilite .cm { color: #959077 } /* Comment.Multiline */
+.codehilite .cp { color: #959077 } /* Comment.Preproc */
+.codehilite .cpf { color: #959077 } /* Comment.PreprocFile */
+.codehilite .c1 { color: #959077 } /* Comment.Single */
+.codehilite .cs { color: #959077 } /* Comment.Special */
+.codehilite .gd { color: #FF4689 } /* Generic.Deleted */
+.codehilite .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+.codehilite .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #FF4689 } /* Generic.Error */
+.codehilite .gh { color: #F8F8F2 } /* Generic.Heading */
+.codehilite .gi { color: #A6E22E } /* Generic.Inserted */
+.codehilite .go { color: #66D9EF } /* Generic.Output */
+.codehilite .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #959077 } /* Generic.Subheading */
+.codehilite .gt { color: #66D9EF } /* Generic.Traceback */
+.codehilite .kc { color: #66D9EF } /* Keyword.Constant */
+.codehilite .kd { color: #66D9EF } /* Keyword.Declaration */
+.codehilite .kn { color: #FF4689 } /* Keyword.Namespace */
+.codehilite .kp { color: #66D9EF } /* Keyword.Pseudo */
+.codehilite .kr { color: #66D9EF } /* Keyword.Reserved */
+.codehilite .kt { color: #66D9EF } /* Keyword.Type */
+.codehilite .ld { color: #E6DB74 } /* Literal.Date */
+.codehilite .m { color: #AE81FF } /* Literal.Number */
+.codehilite .s { color: #E6DB74 } /* Literal.String */
+.codehilite .na { color: #A6E22E } /* Name.Attribute */
+.codehilite .nb { color: #A6E22E } /* Name.Builtin */
+.codehilite .nc { color: #A6E22E } /* Name.Class */
+.codehilite .no { color: #66D9EF } /* Name.Constant */
+.codehilite .nd { color: #A6E22E } /* Name.Decorator */
+.codehilite .ni { color: #F8F8F2 } /* Name.Entity */
+.codehilite .ne { color: #A6E22E } /* Name.Exception */
+.codehilite .nf { color: #A6E22E } /* Name.Function */
+.codehilite .nl { color: #F8F8F2 } /* Name.Label */
+.codehilite .nn { color: #F8F8F2 } /* Name.Namespace */
+.codehilite .nx { color: #A6E22E } /* Name.Other */
+.codehilite .py { color: #F8F8F2 } /* Name.Property */
+.codehilite .nt { color: #FF4689 } /* Name.Tag */
+.codehilite .nv { color: #F8F8F2 } /* Name.Variable */
+.codehilite .ow { color: #FF4689 } /* Operator.Word */
+.codehilite .pm { color: #F8F8F2 } /* Punctuation.Marker */
+.codehilite .w { color: #F8F8F2 } /* Text.Whitespace */
+.codehilite .mb { color: #AE81FF } /* Literal.Number.Bin */
+.codehilite .mf { color: #AE81FF } /* Literal.Number.Float */
+.codehilite .mh { color: #AE81FF } /* Literal.Number.Hex */
+.codehilite .mi { color: #AE81FF } /* Literal.Number.Integer */
+.codehilite .mo { color: #AE81FF } /* Literal.Number.Oct */
+.codehilite .sa { color: #E6DB74 } /* Literal.String.Affix */
+.codehilite .sb { color: #E6DB74 } /* Literal.String.Backtick */
+.codehilite .sc { color: #E6DB74 } /* Literal.String.Char */
+.codehilite .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #E6DB74 } /* Literal.String.Doc */
+.codehilite .s2 { color: #E6DB74 } /* Literal.String.Double */
+.codehilite .se { color: #AE81FF } /* Literal.String.Escape */
+.codehilite .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+.codehilite .si { color: #E6DB74 } /* Literal.String.Interpol */
+.codehilite .sx { color: #E6DB74 } /* Literal.String.Other */
+.codehilite .sr { color: #E6DB74 } /* Literal.String.Regex */
+.codehilite .s1 { color: #E6DB74 } /* Literal.String.Single */
+.codehilite .ss { color: #E6DB74 } /* Literal.String.Symbol */
+.codehilite .bp { color: #A6E22E } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #A6E22E } /* Name.Function.Magic */
+.codehilite .vc { color: #F8F8F2 } /* Name.Variable.Class */
+.codehilite .vg { color: #F8F8F2 } /* Name.Variable.Global */
+.codehilite .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+.codehilite .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+.codehilite .il { color: #AE81FF } /* Literal.Number.Integer.Long */</style>
+</head><body>
+<header class="top"><div class="in"><a class="brand" href="../">AI Engineering <span>· 90 days</span></a>
+<nav><a href="../">All days</a><a href="../plan/">Plan</a><a href="https://github.com/bishnoimukesh/ai-learning-post">GitHub</a></nav></div></header>
+<main>
+<h1>Day 2: AI Engineer vs ML Engineer</h1>
+<p><img alt="Day 2 infographic" src="image.png" /></p>
+<div class="meta"><p><strong>Roadmap Section:</strong> Introduction → AI Engineer vs ML Engineer<br><strong>Difficulty:</strong> Beginner<br><strong>Learning Objective:</strong> Explain how the two roles differ in starting point, daily work, skills and success metrics, and see where they overlap.</p></div>
+<hr />
+<h2>1. Understand the Topic</h2>
+<p>Day 1 said an AI Engineer builds products on top of existing models. Day 2 asks: then who builds the models, and how is that job different?</p>
+<p>The roadmap draws the line like this: an <strong>AI Engineer</strong> uses pre-trained models and existing AI tools to improve user experiences, without building models from scratch. <strong>ML Engineers</strong> (and AI researchers) focus more on creating and training models.</p>
+<p>The easiest way to see the difference is to look at <strong>where each role starts</strong>:</p>
+<ul>
+<li>An <strong>ML Engineer starts with data.</strong> They collect and clean it, engineer features, train a model, tune it, evaluate it, and run the pipelines that retrain and serve it. The thing they produce is a <em>trained model</em>.</li>
+<li>An <strong>AI Engineer starts with a model that already exists.</strong> They write instructions and supply context, connect data and tools, evaluate outputs, and wrap it all in software. The thing they produce is an <em>AI-powered feature or product</em>.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>ML Engineer</th>
+<th>AI Engineer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Starts with</td>
+<td>Data</td>
+<td>A pre-trained model</td>
+</tr>
+<tr>
+<td>Main work</td>
+<td>Features, training, tuning, training &amp; serving pipelines</td>
+<td>Prompts, context/RAG, tools, integration, evals</td>
+</tr>
+<tr>
+<td>Produces</td>
+<td>A trained model</td>
+<td>A product feature built on a model</td>
+</tr>
+<tr>
+<td>Typical metrics</td>
+<td>Accuracy, precision/recall, F1, loss</td>
+<td>Task success, answer quality, groundedness, latency, cost per request</td>
+</tr>
+<tr>
+<td>Core skills</td>
+<td>Statistics, ML algorithms, PyTorch / scikit-learn, MLOps</td>
+<td>Software engineering, APIs, prompting, vector DBs, evaluation</td>
+</tr>
+<tr>
+<td>Iteration loop</td>
+<td>Change data or model → retrain (hours to weeks)</td>
+<td>Change prompt or context → re-run evals (minutes)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Where they overlap.</strong> Both care about data quality, evaluation, deployment and monitoring. Fine-tuning sits right on the border: an AI Engineer may fine-tune a pre-trained model, which borrows ML-engineering skills. In practice job titles vary a lot between companies, so treat this as a spectrum, not two boxes.</p>
+<p><strong>Which approach fits when?</strong>
+- Plenty of labeled data, a narrow and stable task, strict latency/cost limits, or a need for full control → training a model (ML engineering) is often a good fit.
+- Little or no labeled data, language-heavy or open-ended tasks, or a need to ship fast → building on a pre-trained model (AI engineering) is often the faster path.</p>
+<hr />
+<h2>2. Key Takeaways</h2>
+<ol>
+<li><strong>Different starting points:</strong> ML Engineers start from data and produce trained models; AI Engineers start from pre-trained models and produce product features.</li>
+<li><strong>Different loops and metrics:</strong> retraining and classic ML metrics vs. prompt/context iteration with evals, latency and cost per request.</li>
+<li><strong>Real overlap:</strong> data quality, evaluation, deployment, monitoring and fine-tuning are shared ground, and job titles vary between companies.</li>
+</ol>
+<hr />
+<h2>3. Practical Implementation</h2>
+<p><strong>Mini-project: one problem, two approaches</strong> (<a href="https://github.com/bishnoimukesh/ai-learning-post/blob/main/day-02/two_approaches.py"><code>two_approaches.py</code></a>)</p>
+<p>Classify short product reviews as positive or negative, two ways:</p>
+<ol>
+<li><strong>ML engineer way:</strong> train a TF-IDF + logistic regression model with scikit-learn on 16 labeled reviews, then test it on 6 unseen ones.</li>
+<li><strong>AI engineer way:</strong> send each test review to a pre-trained LLM with a one-line instruction. No training.</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>scikit-learn<span class="w"> </span>openai
+python<span class="w"> </span>two_approaches.py<span class="w">                          </span><span class="c1"># ML part only</span>
+<span class="nv">OPENAI_API_KEY</span><span class="o">=</span>sk-...<span class="w"> </span>python<span class="w"> </span>two_approaches.py<span class="w">    </span><span class="c1"># both parts</span>
+</code></pre></div>
+
+<p>In my run, the trained model got <strong>2 of 6</strong> right (33%). The test reviews use words it never saw during training, and 16 examples is far too little data. Run the LLM part and compare.</p>
+<p>Then try:
+- Add 30 to 50 more labeled reviews to <code>TRAIN</code> and watch the ML accuracy change.
+- Write a tricky review ("I wanted to hate it, but I can't") and see how each approach handles it.
+- Think about cost: the trained model runs locally for free; the LLM charges per request.</p>
+<hr />
+<h2>4. Interview Preparation</h2>
+<p><strong>Q1. What's the main difference between an AI Engineer and an ML Engineer?</strong>
+The starting point and the output. An ML Engineer starts with data and produces a trained model: data preparation, feature engineering, training, tuning, and the pipelines to retrain and serve it. An AI Engineer starts with an existing pre-trained model and produces a product feature: prompts, context and retrieval, tool integration, evaluation, and deployment. The roles overlap on evaluation, deployment, monitoring and sometimes fine-tuning.</p>
+<p><strong>Q2. When would you train your own model instead of using a pre-trained LLM?</strong>
+When you have plenty of good labeled data for a narrow, stable task, and you need very low latency, low cost per prediction, full control over the model, or must run without an external API (for example on-device or for strict data rules). A small trained classifier can be cheaper and faster than an LLM at high volume. When labeled data is scarce, the task is open-ended or language-heavy, or speed to market matters most, building on a pre-trained model is usually the better starting point. A common pattern is to start with an LLM and train a smaller model later once you have collected enough data.</p>
+<p><strong>Q3. How does evaluation differ between the two roles?</strong>
+ML engineers usually have a labeled test set with one correct answer per example, so they use metrics like accuracy, precision, recall, F1 or loss. AI engineers often deal with open-ended outputs (summaries, answers, generated text) where many answers can be acceptable, so they combine automated checks (format, exact match where possible), model-based grading, human review, and product metrics like latency, cost and user feedback. Both need a fixed evaluation set so changes can be compared fairly.</p>
+<hr />
+<h2>5. Learning Resources</h2>
+<ul>
+<li><a href="https://roadmap.sh/ai-engineer">roadmap.sh: AI Engineer Roadmap</a></li>
+<li><a href="https://www.codecademy.com/resources/blog/what-does-an-ai-engineer-do/">What does an AI Engineer do? (Codecademy)</a></li>
+<li><a href="https://www.coursera.org/articles/what-is-machine-learning-engineer">What is a Machine Learning Engineer? (Coursera)</a></li>
+<li><a href="https://developers.google.com/machine-learning/crash-course">Google Machine Learning Crash Course</a>: free intro to classic ML concepts.</li>
+<li><a href="https://scikit-learn.org/stable/tutorial/text_analytics/working_with_text_data.html">scikit-learn: Working with text data</a>: the approach used in the ML half of the mini-project.</li>
+<li><a href="https://www.oreilly.com/library/view/ai-engineering/9781098166298/">AI Engineering by Chip Huyen (O'Reilly)</a>: chapter 1 compares AI engineering with ML engineering.</li>
+</ul><div class="pager"><a href="../day-01/">← Day 1: What is an AI Engineer?</a><a href="../day-03/">Day 3: Roles, Responsibilities &amp; Impact on Product Development →</a></div>
+</main>
+<footer>Learning <b>AI Engineering</b> in public · notes, code and infographics · <a href="https://github.com/bishnoimukesh/ai-learning-post">source on GitHub</a></footer>
+</body></html>

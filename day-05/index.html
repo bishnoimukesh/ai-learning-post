@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 5: How LLMs Work: Next-Token Prediction &amp; Transformers · AI Engineering in 90 days</title>
+<meta name="description" content="Follow text through an LLM step by step (tokens → embeddings → Transformer blocks → probabilities), understand what self-attention does, and connect the architecture to cost, latency and context limits.">
+<meta property="og:type" content="article"><meta property="og:title" content="Day 5: How LLMs Work: Next-Token Prediction &amp; Transformers · AI Engineering in 90 days">
+<meta property="og:description" content="Follow text through an LLM step by step (tokens → embeddings → Transformer blocks → probabilities), understand what self-attention does, and connect the architecture to cost, latency and context limits."><meta property="og:url" content="https://bishnoimukesh.github.io/ai-learning-post/day-05/">
+<meta property="og:image" content="https://bishnoimukesh.github.io/ai-learning-post/day-05/image.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23EA8417'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#FBF8F3;--ink:#1d1a17;--muted:#6E6C6C;--line:#E7DED2;--o:#EA8417;--od:#C84D00;--peach:#FCCC9D;--lp:#FBE5CD}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.68 "Inter","Segoe UI",system-ui,-apple-system,sans-serif}
+a{color:var(--od);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--o)}
+.top{border-bottom:1px solid var(--line);background:#fff8}
+.top .in{max-width:860px;margin:0 auto;padding:14px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px}
+.brand{font-weight:800;color:var(--ink);text-decoration:none}
+.brand span{color:var(--o)}
+.top nav a{margin-left:16px;color:var(--muted);text-decoration:none;font-weight:600}
+.top nav a:hover{color:var(--od)}
+main{max-width:860px;margin:0 auto;padding:28px 22px 40px}
+h1{font-size:2.3rem;line-height:1.15;margin:.2em 0 .4em;letter-spacing:-.02em}
+h2{font-size:1.45rem;margin:2.2em 0 .6em;padding-top:.6em;border-top:2px solid var(--line)}
+h3{font-size:1.15rem;margin:1.6em 0 .4em}
+hr{display:none}
+img{max-width:100%;height:auto}
+main > p:first-of-type img, .hero-img{display:block;width:min(460px,100%);margin:8px auto 24px;border-radius:14px;box-shadow:0 12px 40px rgba(60,40,20,.15)}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.93rem;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+th{background:var(--lp)}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",monospace;font-size:.88em;background:#F1EBE2;padding:.12em .36em;border-radius:5px}
+pre{background:#16130F;color:#EDE4D8;padding:16px 18px;border-radius:12px;overflow-x:auto;line-height:1.5;font-size:.86rem}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+.codehilite{background:#16130F;border-radius:12px;margin:1em 0}
+.codehilite pre{margin:0}
+blockquote{margin:1em 0;padding:.4em 1em;border-left:4px solid var(--o);background:#fff;color:#3b3631}
+.meta{background:#fff;border:1px solid var(--line);border-left:5px solid var(--o);border-radius:10px;padding:12px 16px;font-size:.95rem}
+.meta p{margin:.2em 0}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:3em;padding-top:1.2em;border-top:2px solid var(--line);font-weight:600}
+.pager a{text-decoration:none}
+footer{max-width:860px;margin:0 auto;padding:18px 22px 40px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+footer b{color:var(--od)}
+.hero{padding:10px 0 6px}
+.hero .kick{font-weight:800;letter-spacing:.14em;font-size:13px;color:var(--od)}
+.hero p.lead{font-size:1.15rem;color:#3b3631;max-width:640px}
+.bar{height:10px;background:#EFE7DC;border-radius:6px;overflow:hidden;margin:14px 0 4px;max-width:420px}
+.bar span{display:block;height:100%;background:var(--o)}
+.small{font-size:14px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;margin-top:26px}
+.card{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:var(--ink);transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(60,40,20,.12);color:var(--ink)}
+.card img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-bottom:1px solid var(--line)}
+.card .t{padding:12px 14px 14px}
+.card .d{font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--od)}
+.card .n{font-weight:700;line-height:1.3;margin-top:3px}
+.card .l{font-size:13px;color:var(--muted);margin-top:4px}
+@media (max-width:600px){body{font-size:16px}h1{font-size:1.8rem}.top nav a{margin-left:10px}}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #49483e }
+.codehilite { background: #272822; color: #F8F8F2 }
+.codehilite .c { color: #959077 } /* Comment */
+.codehilite .err { color: #ED007E; background-color: #1E0010 } /* Error */
+.codehilite .esc { color: #F8F8F2 } /* Escape */
+.codehilite .g { color: #F8F8F2 } /* Generic */
+.codehilite .k { color: #66D9EF } /* Keyword */
+.codehilite .l { color: #AE81FF } /* Literal */
+.codehilite .n { color: #F8F8F2 } /* Name */
+.codehilite .o { color: #FF4689 } /* Operator */
+.codehilite .x { color: #F8F8F2 } /* Other */
+.codehilite .p { color: #F8F8F2 } /* Punctuation */
+.codehilite .ch { color: #959077 } /* Comment.Hashbang */
+.codehilite .cm { color: #959077 } /* Comment.Multiline */
+.codehilite .cp { color: #959077 } /* Comment.Preproc */
+.codehilite .cpf { color: #959077 } /* Comment.PreprocFile */
+.codehilite .c1 { color: #959077 } /* Comment.Single */
+.codehilite .cs { color: #959077 } /* Comment.Special */
+.codehilite .gd { color: #FF4689 } /* Generic.Deleted */
+.codehilite .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+.codehilite .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #FF4689 } /* Generic.Error */
+.codehilite .gh { color: #F8F8F2 } /* Generic.Heading */
+.codehilite .gi { color: #A6E22E } /* Generic.Inserted */
+.codehilite .go { color: #66D9EF } /* Generic.Output */
+.codehilite .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #959077 } /* Generic.Subheading */
+.codehilite .gt { color: #66D9EF } /* Generic.Traceback */
+.codehilite .kc { color: #66D9EF } /* Keyword.Constant */
+.codehilite .kd { color: #66D9EF } /* Keyword.Declaration */
+.codehilite .kn { color: #FF4689 } /* Keyword.Namespace */
+.codehilite .kp { color: #66D9EF } /* Keyword.Pseudo */
+.codehilite .kr { color: #66D9EF } /* Keyword.Reserved */
+.codehilite .kt { color: #66D9EF } /* Keyword.Type */
+.codehilite .ld { color: #E6DB74 } /* Literal.Date */
+.codehilite .m { color: #AE81FF } /* Literal.Number */
+.codehilite .s { color: #E6DB74 } /* Literal.String */
+.codehilite .na { color: #A6E22E } /* Name.Attribute */
+.codehilite .nb { color: #A6E22E } /* Name.Builtin */
+.codehilite .nc { color: #A6E22E } /* Name.Class */
+.codehilite .no { color: #66D9EF } /* Name.Constant */
+.codehilite .nd { color: #A6E22E } /* Name.Decorator */
+.codehilite .ni { color: #F8F8F2 } /* Name.Entity */
+.codehilite .ne { color: #A6E22E } /* Name.Exception */
+.codehilite .nf { color: #A6E22E } /* Name.Function */
+.codehilite .nl { color: #F8F8F2 } /* Name.Label */
+.codehilite .nn { color: #F8F8F2 } /* Name.Namespace */
+.codehilite .nx { color: #A6E22E } /* Name.Other */
+.codehilite .py { color: #F8F8F2 } /* Name.Property */
+.codehilite .nt { color: #FF4689 } /* Name.Tag */
+.codehilite .nv { color: #F8F8F2 } /* Name.Variable */
+.codehilite .ow { color: #FF4689 } /* Operator.Word */
+.codehilite .pm { color: #F8F8F2 } /* Punctuation.Marker */
+.codehilite .w { color: #F8F8F2 } /* Text.Whitespace */
+.codehilite .mb { color: #AE81FF } /* Literal.Number.Bin */
+.codehilite .mf { color: #AE81FF } /* Literal.Number.Float */
+.codehilite .mh { color: #AE81FF } /* Literal.Number.Hex */
+.codehilite .mi { color: #AE81FF } /* Literal.Number.Integer */
+.codehilite .mo { color: #AE81FF } /* Literal.Number.Oct */
+.codehilite .sa { color: #E6DB74 } /* Literal.String.Affix */
+.codehilite .sb { color: #E6DB74 } /* Literal.String.Backtick */
+.codehilite .sc { color: #E6DB74 } /* Literal.String.Char */
+.codehilite .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #E6DB74 } /* Literal.String.Doc */
+.codehilite .s2 { color: #E6DB74 } /* Literal.String.Double */
+.codehilite .se { color: #AE81FF } /* Literal.String.Escape */
+.codehilite .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+.codehilite .si { color: #E6DB74 } /* Literal.String.Interpol */
+.codehilite .sx { color: #E6DB74 } /* Literal.String.Other */
+.codehilite .sr { color: #E6DB74 } /* Literal.String.Regex */
+.codehilite .s1 { color: #E6DB74 } /* Literal.String.Single */
+.codehilite .ss { color: #E6DB74 } /* Literal.String.Symbol */
+.codehilite .bp { color: #A6E22E } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #A6E22E } /* Name.Function.Magic */
+.codehilite .vc { color: #F8F8F2 } /* Name.Variable.Class */
+.codehilite .vg { color: #F8F8F2 } /* Name.Variable.Global */
+.codehilite .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+.codehilite .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+.codehilite .il { color: #AE81FF } /* Literal.Number.Integer.Long */</style>
+</head><body>
+<header class="top"><div class="in"><a class="brand" href="../">AI Engineering <span>· 90 days</span></a>
+<nav><a href="../">All days</a><a href="../plan/">Plan</a><a href="https://github.com/bishnoimukesh/ai-learning-post">GitHub</a></nav></div></header>
+<main>
+<h1>Day 5: How LLMs Work: Next-Token Prediction &amp; Transformers</h1>
+<p><img alt="Day 5 infographic" src="image.png" /></p>
+<div class="meta"><p><strong>Roadmap Section:</strong> Introduction → LLMs (how they work under the hood)<br><strong>Difficulty:</strong> Beginner → Intermediate<br><strong>Learning Objective:</strong> Follow text through an LLM step by step (tokens → embeddings → Transformer blocks → probabilities), understand what self-attention does, and connect the architecture to cost, latency and context limits.</p></div>
+<hr />
+<h2>1. Understand the Topic</h2>
+<p>Day 4 treated the LLM as a box that predicts the next token. Day 5 opens the box. You don't need the math to be an AI engineer, but knowing the pipeline explains a lot of practical behavior.</p>
+<h3>The pipeline: from text to the next token</h3>
+<ol>
+<li><strong>Tokenize.</strong> Text is split into tokens (word pieces), and each token becomes an integer ID. For example, <code>"The cat sat"</code> becomes something like <code>[464, 3797, 3332]</code> (the exact IDs depend on the tokenizer).</li>
+<li><strong>Embed.</strong> Each token ID is turned into a long list of numbers called a <strong>vector</strong> (an embedding). Information about each token's <strong>position</strong> is added too, because word order matters.</li>
+<li><strong>Transformer blocks (repeated many times).</strong> Each block has two main parts:
+   - <strong>Self-attention:</strong> each token looks at the other tokens and pulls in the information it needs. This is how "it" can figure out it refers to "cat".
+   - <strong>Feed-forward network:</strong> processes each token's vector on its own. A lot of the model's learned knowledge is thought to be stored in these layers.</li>
+</ol>
+<p>Stacking many blocks lets the model build up more complex understanding, layer by layer.
+4. <strong>Predict.</strong> The final vector of the <strong>last</strong> token is turned into a score for every token in the vocabulary. <strong>Softmax</strong> turns these scores into probabilities.
+5. <strong>Choose and repeat.</strong> A token is picked (the most likely one, or by sampling), added to the text, and the whole process runs again. This is the generation loop from Day 4.</p>
+<h3>Self-attention in plain words</h3>
+<p>For each token, the model creates three vectors:
+- a <strong>query</strong>: "what am I looking for?"
+- a <strong>key</strong>: "what do I contain?"
+- a <strong>value</strong>: "what information can I share?"</p>
+<p>The model compares one token's query with every token's key to get relevance scores. It then turns those scores into weights that add up to 100%, and mixes the value vectors using those weights. The result is a new vector for the token that <strong>includes context from the rest of the text</strong>.</p>
+<p>In GPT-style models, a <strong>causal mask</strong> stops each token from looking at tokens that come after it. Each position can only use the past, which is exactly what you need to train a model to predict what comes next.</p>
+<p>Real models run many attention "heads" in parallel (<strong>multi-head attention</strong>). Each head can learn to track a different kind of relationship.</p>
+<h3>How training fits in</h3>
+<p>During pre-training, the model sees a piece of text and predicts the next token <strong>at every position at once</strong>. It compares its predictions with the real next tokens, measures the error (a loss, usually cross-entropy), and adjusts its parameters slightly to reduce that error (backpropagation). Repeating this over a huge amount of text is where all the parameters' values come from.</p>
+<h3>Why the Transformer won</h3>
+<p>The Transformer was introduced in the 2017 paper <em>"Attention Is All You Need"</em>. Earlier sequence models (RNNs) processed text one token at a time. During training, a Transformer can process all positions of a sequence <strong>in parallel</strong>, which makes training on very large datasets practical. Attention also lets any token connect directly to any earlier token, however far back. Modern LLMs like GPT-style models are <strong>decoder-only</strong> Transformers built on these ideas.</p>
+<h3>What this means for an AI engineer</h3>
+<table>
+<thead>
+<tr>
+<th>Architecture fact</th>
+<th>Practical consequence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Output is generated one token at a time</td>
+<td>Longer answers take longer. Responses can be <strong>streamed</strong> token by token.</td>
+</tr>
+<tr>
+<td>Every generated token runs through all the layers</td>
+<td>Output tokens drive latency and are usually priced higher than input tokens</td>
+</tr>
+<tr>
+<td>Attention compares tokens with each other</td>
+<td>Longer prompts cost more compute. Context windows have limits (Day 7).</td>
+</tr>
+<tr>
+<td>Knowledge lives in learned parameters</td>
+<td>It can't be "edited" directly. Fresh or private facts are supplied in the prompt (RAG).</td>
+</tr>
+<tr>
+<td>Next-token training objective</td>
+<td>The model optimizes for <em>likely</em> text, not <em>true</em> text (hallucinations, Day 4)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>2. Key Takeaways</h2>
+<ol>
+<li><strong>An LLM is a pipeline:</strong> tokenize → embed (with position) → many stacked Transformer blocks (self-attention + feed-forward) → scores for every vocabulary token → softmax probabilities → pick a token and repeat.</li>
+<li><strong>Self-attention lets each token gather context.</strong> Queries, keys and values decide how much each token draws from the others. A causal mask keeps GPT-style models looking only at the past.</li>
+<li><strong>The architecture explains practical limits:</strong> token-by-token generation (latency, streaming), attention over the whole prompt (compute cost, context windows), and knowledge stored in parameters (which is why RAG exists).</li>
+</ol>
+<hr />
+<h2>3. Practical Implementation</h2>
+<p><strong>Mini-project: self-attention from scratch in NumPy</strong> (<a href="https://github.com/bishnoimukesh/ai-learning-post/blob/main/day-05/attention_from_scratch.py"><code>attention_from_scratch.py</code></a>)</p>
+<p>The script runs scaled dot-product self-attention with a causal mask on the sentence <em>"the cat sat because it was tired"</em>. It uses hand-made 4-dimensional embeddings (<code>[animal, action, pronoun, function-word]</code>) so every number is readable.</p>
+<div class="codehilite"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>numpy
+python<span class="w"> </span>attention_from_scratch.py
+</code></pre></div>
+
+<p>My output:</p>
+<div class="codehilite"><pre><span></span><code>               the      cat      sat  because       it      was    tired
+      the     100%        -        -        -        -        -        -
+      cat      45%      55%        -        -        -        -        -
+      sat      30%      30%      39%        -        -        -        -
+  because      28%      23%      22%      28%        -        -        -
+       it       9%      63%       9%       9%      11%        -        -
+      was      16%      15%      19%      16%      15%      18%        -
+    tired      14%      15%      15%      14%      14%      15%      15%
+
+'it' pays the most attention to: 'cat' (63%)
+'it' vector before attention: [0. 0. 1. 0.]   (animal dimension = 0.00)
+'it' vector after attention:  [0.63 0.09 0.11 0.3 ]   (animal dimension = 0.63)
+</code></pre></div>
+
+<p>What to notice:
+- <strong>The triangle of dashes</strong> is the causal mask: no token can see tokens after it.
+- <strong>Every row adds up to 100%</strong>, because softmax turns scores into weights.
+- <strong>"it" attends to "cat" most</strong>, so its vector picks up the "animal" signal.</p>
+<p>Then try:
+- Set <code>W_q[2, 0] = 0.0</code> and re-run. "it" no longer looks for animals, and its attention spreads out evenly.
+- Add the word "dog" before "cat" and see how attention splits between the two.
+- Remove the causal mask and see how every token can now look ahead.</p>
+<p>In a real model, the embeddings and the <code>W_q</code>, <code>W_k</code>, <code>W_v</code> matrices are <strong>learned during training</strong>, with thousands of dimensions and many attention heads per layer.</p>
+<hr />
+<h2>4. Interview Preparation</h2>
+<p><strong>Q1. Walk through what happens inside an LLM when it generates the next token.</strong>
+1. The input text is tokenized into IDs.
+2. Each ID is mapped to an embedding vector, with position information added.
+3. The vectors pass through a stack of Transformer blocks. Each block has self-attention, which mixes in context from other tokens, and a feed-forward network, plus residual connections and normalization.
+4. The final vector at the last position is projected to a score (logit) for every vocabulary token, and softmax turns the scores into probabilities.
+5. A token is selected by greedy choice or sampling, appended to the text, and the process repeats.</p>
+<p><strong>Q2. Explain self-attention simply. What are queries, keys and values?</strong>
+Self-attention lets each token build a context-aware representation by drawing information from other tokens.
+- Each token produces a <strong>query</strong> ("what am I looking for"), a <strong>key</strong> ("what I offer for matching") and a <strong>value</strong> ("the information I pass on").
+- The dot product of a token's query with every key gives relevance scores. These are scaled by the square root of the key dimension, causally masked in decoder models, and softmaxed into weights.
+- The token's output is the weighted sum of the value vectors.</p>
+<p>Multi-head attention runs several of these in parallel so different heads can capture different relationships.</p>
+<p><strong>Q3. Why did Transformers replace RNNs for language models, and what are the practical trade-offs?</strong>
+- <strong>Parallel training:</strong> RNNs process tokens one after another. Transformers process all positions in parallel during training, which makes training on very large datasets on GPUs practical.
+- <strong>Long-range connections:</strong> attention gives every token a direct connection to every earlier token, which helps with long-range dependencies.</p>
+<p>The trade-offs:
+- <strong>Attention cost:</strong> standard attention compares every pair of tokens, so compute and memory grow quickly with sequence length (quadratically). That's a reason for context-window limits and higher costs on long prompts.
+- <strong>Generation is still sequential:</strong> during inference, output tokens are produced one at a time.</p>
+<hr />
+<h2>5. Learning Resources</h2>
+<ul>
+<li><a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need (Vaswani et al., 2017)</a>: the original Transformer paper.</li>
+<li><a href="https://poloclub.github.io/transformer-explainer/">Transformer Explainer (Georgia Tech Polo Club)</a>: an interactive tool that runs GPT-2 in your browser.</li>
+<li><a href="https://www.3blue1brown.com/lessons/attention">Attention in transformers, step-by-step (3Blue1Brown)</a>: a visual explanation of queries, keys, values and multi-head attention.</li>
+<li><a href="https://jalammar.github.io/illustrated-transformer/">The Illustrated Transformer (Jay Alammar)</a>: a classic visual walkthrough. It covers the original encoder-decoder design; GPT-style LLMs use the decoder part.</li>
+<li><a href="https://huggingface.co/learn/llm-course/chapter1/4">Hugging Face LLM Course: How do Transformers work?</a></li>
+</ul><div class="pager"><a href="../day-04/">← Day 4: What is a Large Language Model (LLM)?</a><a href="../day-06/">Day 6: Tokens &amp; Tokenization →</a></div>
+</main>
+<footer>Learning <b>AI Engineering</b> in public · notes, code and infographics · <a href="https://github.com/bishnoimukesh/ai-learning-post">source on GitHub</a></footer>
+</body></html>

@@ -1,5 +1,7 @@
 # AI Engineering: 90 Days, Learning in Public
 
+**Website: https://bishnoimukesh.github.io/ai-learning-post/**
+
 I'm learning AI Engineering one topic a day, from fundamentals to building real AI applications. Each day has:
 
 - **Notes:** a plain-language explanation of the concept
@@ -10,26 +12,26 @@ I'm learning AI Engineering one topic a day, from fundamentals to building real 
 
 The full 90-day plan is in [LEARNING_PLAN.md](LEARNING_PLAN.md).
 
-## Progress
+## Progress (12/90)
 
-| Day | Topic | Level |
+| Day | Topic (web page) | Level |
 |---|---|---|
-| [01](days/day-01-what-is-an-ai-engineer/) | What is an AI Engineer? | Beginner |
-| [02](days/day-02-ai-engineer-vs-ml-engineer/) | AI Engineer vs ML Engineer | Beginner |
-| [03](days/day-03-roles-and-responsibilities/) | Roles, Responsibilities & Impact on Product Development | Beginner |
-| [04](days/day-04-what-is-an-llm/) | What is a Large Language Model (LLM)? | Beginner |
-| [05](days/day-05-how-llms-work/) | How LLMs Work: Next-Token Prediction & Transformers | Beginner → Intermediate |
-| [06](days/day-06-tokens-and-tokenization/) | Tokens & Tokenization | Beginner |
-| [07](days/day-07-context-window/) | The Context Window | Beginner |
-| [08](days/day-08-training-vs-inference/) | Training vs Inference | Beginner |
-| [09](days/day-09-embeddings/) | Embeddings | Beginner |
-| [10](days/day-10-vector-databases/) | Vector Databases | Beginner |
-| [11](days/day-11-rag/) | RAG (Retrieval-Augmented Generation) | Beginner |
-| [12](days/day-12-prompt-engineering/) | Prompt Engineering | Beginner |
+| [01](day-01/) | [What is an AI Engineer?](https://bishnoimukesh.github.io/ai-learning-post/day-01/) | Beginner |
+| [02](day-02/) | [AI Engineer vs ML Engineer](https://bishnoimukesh.github.io/ai-learning-post/day-02/) | Beginner |
+| [03](day-03/) | [Roles, Responsibilities & Impact on Product Development](https://bishnoimukesh.github.io/ai-learning-post/day-03/) | Beginner |
+| [04](day-04/) | [What is a Large Language Model (LLM)?](https://bishnoimukesh.github.io/ai-learning-post/day-04/) | Beginner |
+| [05](day-05/) | [How LLMs Work: Next-Token Prediction & Transformers](https://bishnoimukesh.github.io/ai-learning-post/day-05/) | Beginner → Intermediate |
+| [06](day-06/) | [Tokens & Tokenization](https://bishnoimukesh.github.io/ai-learning-post/day-06/) | Beginner |
+| [07](day-07/) | [The Context Window](https://bishnoimukesh.github.io/ai-learning-post/day-07/) | Beginner |
+| [08](day-08/) | [Training vs Inference](https://bishnoimukesh.github.io/ai-learning-post/day-08/) | Beginner |
+| [09](day-09/) | [Embeddings](https://bishnoimukesh.github.io/ai-learning-post/day-09/) | Beginner |
+| [10](day-10/) | [Vector Databases](https://bishnoimukesh.github.io/ai-learning-post/day-10/) | Beginner |
+| [11](day-11/) | [RAG (Retrieval-Augmented Generation)](https://bishnoimukesh.github.io/ai-learning-post/day-11/) | Beginner |
+| [12](day-12/) | [Prompt Engineering](https://bishnoimukesh.github.io/ai-learning-post/day-12/) | Beginner |
 
 ## Latest: Day 12, Prompt Engineering
 
-<a href="days/day-12-prompt-engineering/"><img src="days/day-12-prompt-engineering/image.png" width="420" alt="Day 12: Prompt Engineering"></a>
+<a href="https://bishnoimukesh.github.io/ai-learning-post/day-12/"><img src="day-12/image.png" width="420" alt="Day 12: Prompt Engineering"></a>
 
 ## Running the code
 
@@ -37,11 +39,7 @@ Most projects need only Python 3.10+ and NumPy:
 
 ```bash
 pip install numpy
-python days/day-09-embeddings/embeddings_from_scratch.py
+python day-09/embeddings_from_scratch.py
 ```
 
-Each day's README lists its exact requirements. Scripts that call a model API need your own key (for example `OPENAI_API_KEY`).
-
-## Following along
-
-New days are added regularly. Star or watch the repo to follow the journey.
+Each day's notes list its exact requirements. Scripts that call a model API need your own key (for example `OPENAI_API_KEY`).

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 6: Tokens &amp; Tokenization · AI Engineering in 90 days</title>
+<meta name="description" content="Explain what tokens are, how a BPE tokenizer creates them, and why token counts drive an LLM app&#x27;s cost, limits and some strange model behaviors.">
+<meta property="og:type" content="article"><meta property="og:title" content="Day 6: Tokens &amp; Tokenization · AI Engineering in 90 days">
+<meta property="og:description" content="Explain what tokens are, how a BPE tokenizer creates them, and why token counts drive an LLM app&#x27;s cost, limits and some strange model behaviors."><meta property="og:url" content="https://bishnoimukesh.github.io/ai-learning-post/day-06/">
+<meta property="og:image" content="https://bishnoimukesh.github.io/ai-learning-post/day-06/image.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23EA8417'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#FBF8F3;--ink:#1d1a17;--muted:#6E6C6C;--line:#E7DED2;--o:#EA8417;--od:#C84D00;--peach:#FCCC9D;--lp:#FBE5CD}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.68 "Inter","Segoe UI",system-ui,-apple-system,sans-serif}
+a{color:var(--od);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--o)}
+.top{border-bottom:1px solid var(--line);background:#fff8}
+.top .in{max-width:860px;margin:0 auto;padding:14px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px}
+.brand{font-weight:800;color:var(--ink);text-decoration:none}
+.brand span{color:var(--o)}
+.top nav a{margin-left:16px;color:var(--muted);text-decoration:none;font-weight:600}
+.top nav a:hover{color:var(--od)}
+main{max-width:860px;margin:0 auto;padding:28px 22px 40px}
+h1{font-size:2.3rem;line-height:1.15;margin:.2em 0 .4em;letter-spacing:-.02em}
+h2{font-size:1.45rem;margin:2.2em 0 .6em;padding-top:.6em;border-top:2px solid var(--line)}
+h3{font-size:1.15rem;margin:1.6em 0 .4em}
+hr{display:none}
+img{max-width:100%;height:auto}
+main > p:first-of-type img, .hero-img{display:block;width:min(460px,100%);margin:8px auto 24px;border-radius:14px;box-shadow:0 12px 40px rgba(60,40,20,.15)}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.93rem;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+th{background:var(--lp)}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",monospace;font-size:.88em;background:#F1EBE2;padding:.12em .36em;border-radius:5px}
+pre{background:#16130F;color:#EDE4D8;padding:16px 18px;border-radius:12px;overflow-x:auto;line-height:1.5;font-size:.86rem}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+.codehilite{background:#16130F;border-radius:12px;margin:1em 0}
+.codehilite pre{margin:0}
+blockquote{margin:1em 0;padding:.4em 1em;border-left:4px solid var(--o);background:#fff;color:#3b3631}
+.meta{background:#fff;border:1px solid var(--line);border-left:5px solid var(--o);border-radius:10px;padding:12px 16px;font-size:.95rem}
+.meta p{margin:.2em 0}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:3em;padding-top:1.2em;border-top:2px solid var(--line);font-weight:600}
+.pager a{text-decoration:none}
+footer{max-width:860px;margin:0 auto;padding:18px 22px 40px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+footer b{color:var(--od)}
+.hero{padding:10px 0 6px}
+.hero .kick{font-weight:800;letter-spacing:.14em;font-size:13px;color:var(--od)}
+.hero p.lead{font-size:1.15rem;color:#3b3631;max-width:640px}
+.bar{height:10px;background:#EFE7DC;border-radius:6px;overflow:hidden;margin:14px 0 4px;max-width:420px}
+.bar span{display:block;height:100%;background:var(--o)}
+.small{font-size:14px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;margin-top:26px}
+.card{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:var(--ink);transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(60,40,20,.12);color:var(--ink)}
+.card img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-bottom:1px solid var(--line)}
+.card .t{padding:12px 14px 14px}
+.card .d{font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--od)}
+.card .n{font-weight:700;line-height:1.3;margin-top:3px}
+.card .l{font-size:13px;color:var(--muted);margin-top:4px}
+@media (max-width:600px){body{font-size:16px}h1{font-size:1.8rem}.top nav a{margin-left:10px}}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #49483e }
+.codehilite { background: #272822; color: #F8F8F2 }
+.codehilite .c { color: #959077 } /* Comment */
+.codehilite .err { color: #ED007E; background-color: #1E0010 } /* Error */
+.codehilite .esc { color: #F8F8F2 } /* Escape */
+.codehilite .g { color: #F8F8F2 } /* Generic */
+.codehilite .k { color: #66D9EF } /* Keyword */
+.codehilite .l { color: #AE81FF } /* Literal */
+.codehilite .n { color: #F8F8F2 } /* Name */
+.codehilite .o { color: #FF4689 } /* Operator */
+.codehilite .x { color: #F8F8F2 } /* Other */
+.codehilite .p { color: #F8F8F2 } /* Punctuation */
+.codehilite .ch { color: #959077 } /* Comment.Hashbang */
+.codehilite .cm { color: #959077 } /* Comment.Multiline */
+.codehilite .cp { color: #959077 } /* Comment.Preproc */
+.codehilite .cpf { color: #959077 } /* Comment.PreprocFile */
+.codehilite .c1 { color: #959077 } /* Comment.Single */
+.codehilite .cs { color: #959077 } /* Comment.Special */
+.codehilite .gd { color: #FF4689 } /* Generic.Deleted */
+.codehilite .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+.codehilite .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #FF4689 } /* Generic.Error */
+.codehilite .gh { color: #F8F8F2 } /* Generic.Heading */
+.codehilite .gi { color: #A6E22E } /* Generic.Inserted */
+.codehilite .go { color: #66D9EF } /* Generic.Output */
+.codehilite .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #959077 } /* Generic.Subheading */
+.codehilite .gt { color: #66D9EF } /* Generic.Traceback */
+.codehilite .kc { color: #66D9EF } /* Keyword.Constant */
+.codehilite .kd { color: #66D9EF } /* Keyword.Declaration */
+.codehilite .kn { color: #FF4689 } /* Keyword.Namespace */
+.codehilite .kp { color: #66D9EF } /* Keyword.Pseudo */
+.codehilite .kr { color: #66D9EF } /* Keyword.Reserved */
+.codehilite .kt { color: #66D9EF } /* Keyword.Type */
+.codehilite .ld { color: #E6DB74 } /* Literal.Date */
+.codehilite .m { color: #AE81FF } /* Literal.Number */
+.codehilite .s { color: #E6DB74 } /* Literal.String */
+.codehilite .na { color: #A6E22E } /* Name.Attribute */
+.codehilite .nb { color: #A6E22E } /* Name.Builtin */
+.codehilite .nc { color: #A6E22E } /* Name.Class */
+.codehilite .no { color: #66D9EF } /* Name.Constant */
+.codehilite .nd { color: #A6E22E } /* Name.Decorator */
+.codehilite .ni { color: #F8F8F2 } /* Name.Entity */
+.codehilite .ne { color: #A6E22E } /* Name.Exception */
+.codehilite .nf { color: #A6E22E } /* Name.Function */
+.codehilite .nl { color: #F8F8F2 } /* Name.Label */
+.codehilite .nn { color: #F8F8F2 } /* Name.Namespace */
+.codehilite .nx { color: #A6E22E } /* Name.Other */
+.codehilite .py { color: #F8F8F2 } /* Name.Property */
+.codehilite .nt { color: #FF4689 } /* Name.Tag */
+.codehilite .nv { color: #F8F8F2 } /* Name.Variable */
+.codehilite .ow { color: #FF4689 } /* Operator.Word */
+.codehilite .pm { color: #F8F8F2 } /* Punctuation.Marker */
+.codehilite .w { color: #F8F8F2 } /* Text.Whitespace */
+.codehilite .mb { color: #AE81FF } /* Literal.Number.Bin */
+.codehilite .mf { color: #AE81FF } /* Literal.Number.Float */
+.codehilite .mh { color: #AE81FF } /* Literal.Number.Hex */
+.codehilite .mi { color: #AE81FF } /* Literal.Number.Integer */
+.codehilite .mo { color: #AE81FF } /* Literal.Number.Oct */
+.codehilite .sa { color: #E6DB74 } /* Literal.String.Affix */
+.codehilite .sb { color: #E6DB74 } /* Literal.String.Backtick */
+.codehilite .sc { color: #E6DB74 } /* Literal.String.Char */
+.codehilite .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #E6DB74 } /* Literal.String.Doc */
+.codehilite .s2 { color: #E6DB74 } /* Literal.String.Double */
+.codehilite .se { color: #AE81FF } /* Literal.String.Escape */
+.codehilite .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+.codehilite .si { color: #E6DB74 } /* Literal.String.Interpol */
+.codehilite .sx { color: #E6DB74 } /* Literal.String.Other */
+.codehilite .sr { color: #E6DB74 } /* Literal.String.Regex */
+.codehilite .s1 { color: #E6DB74 } /* Literal.String.Single */
+.codehilite .ss { color: #E6DB74 } /* Literal.String.Symbol */
+.codehilite .bp { color: #A6E22E } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #A6E22E } /* Name.Function.Magic */
+.codehilite .vc { color: #F8F8F2 } /* Name.Variable.Class */
+.codehilite .vg { color: #F8F8F2 } /* Name.Variable.Global */
+.codehilite .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+.codehilite .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+.codehilite .il { color: #AE81FF } /* Literal.Number.Integer.Long */</style>
+</head><body>
+<header class="top"><div class="in"><a class="brand" href="../">AI Engineering <span>· 90 days</span></a>
+<nav><a href="../">All days</a><a href="../plan/">Plan</a><a href="https://github.com/bishnoimukesh/ai-learning-post">GitHub</a></nav></div></header>
+<main>
+<h1>Day 6: Tokens &amp; Tokenization</h1>
+<p><img alt="Day 6 infographic" src="image.png" /></p>
+<div class="meta"><p><strong>Roadmap Section:</strong> Introduction → Tokens<br><strong>Difficulty:</strong> Beginner<br><strong>Learning Objective:</strong> Explain what tokens are, how a BPE tokenizer creates them, and why token counts drive an LLM app's cost, limits and some strange model behaviors.</p></div>
+<hr />
+<h2>1. Understand the Topic</h2>
+<p>Day 5's pipeline started with <strong>"1. Tokenize"</strong>. Today zooms in on that step.</p>
+<p>The roadmap describes tokens as the fundamental units of text that LLMs process: text broken into smaller pieces such as words, subwords or characters. They matter because models predict the next <em>token</em>, API costs are based on token counts, and models have maximum token limits for input and output.</p>
+<h3>Text → tokens → IDs</h3>
+<p>A tokenizer has a fixed <strong>vocabulary</strong>: a list of known pieces, each with an ID number. Encoding splits text into those pieces and returns their IDs. Decoding turns IDs back into text.</p>
+<div class="codehilite"><pre><span></span><code>"Tokenization is fun"  →  ["Token", "ization", " is", " fun"]  →  [IDs...]
+</code></pre></div>
+
+<p>The exact split depends on the tokenizer. Notice that <strong>the leading space is part of the token</strong> (<code>" is"</code>, not <code>"is"</code>).</p>
+<h3>Why word pieces (subwords)?</h3>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Problem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Whole words</td>
+<td>Vocabulary would be enormous, and any new word, typo or name would be "unknown"</td>
+</tr>
+<tr>
+<td>Single characters</td>
+<td>Sequences become very long, which is slow and expensive (attention compares tokens with each other, Day 5)</td>
+</tr>
+<tr>
+<td><strong>Subwords</strong> (the standard)</td>
+<td>Common words become one token, rare words are split into known pieces, nothing is ever unknown</td>
+</tr>
+</tbody>
+</table>
+<h3>How BPE (byte-pair encoding) builds a vocabulary</h3>
+<p>Most GPT-style tokenizers are based on <strong>BPE</strong>:
+1. Start with the smallest units: single bytes or characters.
+2. Count every adjacent pair in a large training corpus.
+3. Merge the most frequent pair into a new token.
+4. Repeat until the vocabulary reaches its target size. GPT-2's vocabulary has about 50,000 tokens; newer tokenizers have around 200,000.</p>
+<p>Because modern tokenizers work at the <strong>byte</strong> level, they can encode any text, including emoji, any language and code, by falling back to smaller pieces.</p>
+<h3>Rules of thumb (English)</h3>
+<p>OpenAI's guidance for English text:
+- 1 token ≈ 4 characters
+- 1 token ≈ ¾ of a word
+- 100 tokens ≈ 75 words</p>
+<p>These are estimates only. Counts vary by <strong>language, model and content</strong>.</p>
+<h3>Tokenization quirks worth knowing</h3>
+<ul>
+<li><strong>Spaces and capitalization change tokens:</strong> <code>" red"</code>, <code>"Red"</code> and <code>"red"</code> can all be different tokens.</li>
+<li><strong>Numbers are split in irregular chunks</strong>, one reason arithmetic is harder for LLMs than it looks.</li>
+<li><strong>Spelling tasks are hard:</strong> the model sees a word like "strawberry" as one or a few chunks, not individual letters, so "count the r's" is surprisingly tricky.</li>
+<li><strong>Languages differ a lot:</strong> the same text translated into different languages can produce very different token counts. One study found differences of up to 15× in some cases. More tokens means higher cost, more latency and less room in the context window.</li>
+<li><strong>Every model family has its own tokenizer:</strong> the same text gives different counts on GPT, Claude, Gemini or Llama models. Always count with the tokenizer of the model you're using.</li>
+</ul>
+<h3>Why AI engineers care</h3>
+<table>
+<thead>
+<tr>
+<th>Tokens affect...</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Cost</strong></td>
+<td>APIs bill per token, usually with separate prices for input, output and cached tokens</td>
+</tr>
+<tr>
+<td><strong>Limits</strong></td>
+<td>The context window (Day 7) and the max output length are measured in tokens</td>
+</tr>
+<tr>
+<td><strong>Latency</strong></td>
+<td>Output is generated one token at a time, so more output tokens means a slower response</td>
+</tr>
+<tr>
+<td><strong>Data prep</strong></td>
+<td>Documents are split into token-sized chunks for RAG (Day 59)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>2. Key Takeaways</h2>
+<ol>
+<li><strong>Tokens are the unit of everything:</strong> LLMs read, predict and bill in tokens. A token is often a word or a piece of a word, and spaces and capitalization are part of it.</li>
+<li><strong>Subword tokenizers (BPE) are a trade-off:</strong> common text gets compact tokens, rare text is split into smaller known pieces, and byte-level fallback means nothing is ever unknown.</li>
+<li><strong>Token counts vary:</strong> by language (sometimes by many times), by content type and by model family. Estimate with rules of thumb, but measure with the model's own tokenizer.</li>
+</ol>
+<hr />
+<h2>3. Practical Implementation</h2>
+<p><strong>Part 1: BPE from scratch</strong> (<a href="https://github.com/bishnoimukesh/ai-learning-post/blob/main/day-06/bpe_from_scratch.py"><code>bpe_from_scratch.py</code></a>). No installs needed.</p>
+<p>It learns 10 merges from a few words (<code>low</code>, <code>lower</code>, <code>lowest</code>, <code>newer</code>, <code>wider</code>, <code>new</code>), then tokenizes seen and unseen words:</p>
+<div class="codehilite"><pre><span></span><code>python<span class="w"> </span>bpe_from_scratch.py
+</code></pre></div>
+
+<p>My output:</p>
+<div class="codehilite"><pre><span></span><code>Learning merges from the corpus:
+  merge  1: 'w' + 'e' -&gt; 'we'  (seen 11x)
+  merge  2: 'r' + '_' -&gt; 'r_'  (seen 11x)
+  merge  3: 'l' + 'o' -&gt; 'lo'  (seen 10x)
+  ...
+  merge  7: 'ne' + 'wer_' -&gt; 'newer_'  (seen 6x)
+  merge  8: 'lo' + 'w_' -&gt; 'low_'  (seen 5x)
+
+Tokenizing words:
+  newer    (seen in training) -&gt; ['newer_']  = 1 token
+  lowest   (seen in training) -&gt; ['lowes', 't', '_']  = 3 tokens
+  newest   (NEW word        ) -&gt; ['ne', 'we', 's', 't', '_']  = 5 tokens
+  slower   (NEW word        ) -&gt; ['s', 'lo', 'wer_']  = 3 tokens
+  zebra    (NEW word        ) -&gt; ['z', 'e', 'b', 'r', 'a', '_']  = 6 tokens
+</code></pre></div>
+
+<p><code>_</code> marks the end of a word. Frequent words became single tokens; new words reuse learned pieces; completely unfamiliar words fall back to single characters.</p>
+<p><strong>Part 2: count real tokens</strong> (<a href="https://github.com/bishnoimukesh/ai-learning-post/blob/main/day-06/count_tokens.py"><code>count_tokens.py</code></a>)</p>
+<p>Uses OpenAI's <code>tiktoken</code> with the <code>o200k_base</code> encoding to show token pieces and counts for six samples: English, Hindi, code, a number, a rare word, and spaces/capitalization. It also estimates the cost of a long prompt using a placeholder price.</p>
+<div class="codehilite"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>tiktoken
+python<span class="w"> </span>count_tokens.py
+</code></pre></div>
+
+<p>I couldn't run this one here because tiktoken isn't installed in my environment. Run it and compare: how many characters per token do you get for English vs Hindi? Then paste the same text into another provider's token counter and compare the counts.</p>
+<hr />
+<h2>4. Interview Preparation</h2>
+<p><strong>Q1. What is a token, and why do LLMs use subword tokens instead of words or characters?</strong>
+A token is the basic unit of text a model processes: a word, part of a word, punctuation or a byte sequence, each mapped to an integer ID in the tokenizer's vocabulary.
+- <strong>Whole words</strong> would need a huge vocabulary and couldn't handle new words, names or typos.
+- <strong>Characters</strong> would make sequences very long, which raises compute cost (attention grows with sequence length).</p>
+<p>Subwords balance the two: frequent words are single tokens, rare ones are composed from smaller pieces, and byte-level fallback means any text can be encoded.</p>
+<p><strong>Q2. How does byte-pair encoding (BPE) work?</strong>
+Training:
+1. Start from base units (bytes or characters).
+2. Count adjacent pairs across a training corpus and merge the most frequent pair into a new token.
+3. Repeat until the vocabulary reaches the target size.</p>
+<p>The ordered list of merges is the tokenizer. To tokenize new text, split it into base units and apply the learned merges in the same order. Frequent patterns end up as single tokens.</p>
+<p><strong>Q3. How do tokens affect an LLM application, and how do you estimate them?</strong>
+They affect:
+- <strong>Cost:</strong> billed per input, output and often cached token, usually at different rates.
+- <strong>Limits:</strong> the context window and max output length are counted in tokens.
+- <strong>Latency:</strong> output tokens are generated one at a time.
+- <strong>Design:</strong> for example, RAG chunk sizes.</p>
+<p>For quick estimates in English, use about 4 characters or ¾ of a word per token. For anything that matters (budgets, limits, chunking), count with the target model's own tokenizer or the API's usage fields. Counts differ across model families and languages.</p>
+<hr />
+<h2>5. Learning Resources</h2>
+<ul>
+<li><a href="https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them">What are tokens and how to count them? (OpenAI Help)</a>: rules of thumb, plus input, output, cached and reasoning tokens.</li>
+<li><a href="https://platform.openai.com/tokenizer">OpenAI Tokenizer tool</a>: paste text and see the tokens highlighted.</li>
+<li><a href="https://github.com/openai/tiktoken">tiktoken (GitHub)</a>: OpenAI's open-source BPE tokenizer library.</li>
+<li><a href="https://huggingface.co/learn/llm-course/chapter6/5">Hugging Face LLM Course: Byte-Pair Encoding tokenization</a>: step-by-step BPE.</li>
+<li><a href="https://www.youtube.com/watch?v=zduSFxRajkE">Let's build the GPT Tokenizer (Andrej Karpathy)</a>: a deep dive into BPE and its quirks.</li>
+<li><a href="https://arxiv.org/abs/2305.15425">Language Model Tokenizers Introduce Unfairness Between Languages (Petrov et al., NeurIPS 2023)</a>: token-count differences across languages.</li>
+<li><a href="https://blogs.nvidia.com/blog/ai-tokens-explained/">Explaining Tokens: the Language and Currency of AI (NVIDIA)</a></li>
+</ul><div class="pager"><a href="../day-05/">← Day 5: How LLMs Work: Next-Token Prediction &amp; Transformers</a><a href="../day-07/">Day 7: The Context Window →</a></div>
+</main>
+<footer>Learning <b>AI Engineering</b> in public · notes, code and infographics · <a href="https://github.com/bishnoimukesh/ai-learning-post">source on GitHub</a></footer>
+</body></html>
