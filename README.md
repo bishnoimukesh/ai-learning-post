@@ -12,7 +12,7 @@ I'm learning AI Engineering one topic a day, from fundamentals to building real 
 
 The full 90-day plan is in [LEARNING_PLAN.md](LEARNING_PLAN.md).
 
-## Progress (12/90)
+## Progress (13/90)
 
 | Day | Topic (web page) | Level |
 |---|---|---|
@@ -28,10 +28,11 @@ The full 90-day plan is in [LEARNING_PLAN.md](LEARNING_PLAN.md).
 | [10](day-10/) | [Vector Databases](https://bishnoimukesh.github.io/ai-learning-post/day-10/) | Beginner |
 | [11](day-11/) | [RAG (Retrieval-Augmented Generation)](https://bishnoimukesh.github.io/ai-learning-post/day-11/) | Beginner |
 | [12](day-12/) | [Prompt Engineering](https://bishnoimukesh.github.io/ai-learning-post/day-12/) | Beginner |
+| [13](day-13/) | [AI Agents](https://bishnoimukesh.github.io/ai-learning-post/day-13/) | Beginner |
 
-## Latest: Day 12, Prompt Engineering
+## Latest: Day 13, AI Agents
 
-<a href="https://bishnoimukesh.github.io/ai-learning-post/day-12/"><img src="day-12/image.png" width="420" alt="Day 12: Prompt Engineering"></a>
+<a href="https://bishnoimukesh.github.io/ai-learning-post/day-13/"><img src="day-13/image.png" width="420" alt="Day 13: AI Agents"></a>
 
 ## Running the code
 

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 13: AI Agents · AI Engineering in 90 days</title>
+<meta name="description" content="Explain what an AI agent is, how the decide → act → observe loop works, how agents differ from workflows, and why limits and guardrails matter.">
+<meta property="og:type" content="article"><meta property="og:title" content="Day 13: AI Agents · AI Engineering in 90 days">
+<meta property="og:description" content="Explain what an AI agent is, how the decide → act → observe loop works, how agents differ from workflows, and why limits and guardrails matter."><meta property="og:url" content="https://bishnoimukesh.github.io/ai-learning-post/day-13/">
+<meta property="og:image" content="https://bishnoimukesh.github.io/ai-learning-post/day-13/image.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23EA8417'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#FBF8F3;--ink:#1d1a17;--muted:#6E6C6C;--line:#E7DED2;--o:#EA8417;--od:#C84D00;--peach:#FCCC9D;--lp:#FBE5CD}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.68 "Inter","Segoe UI",system-ui,-apple-system,sans-serif}
+a{color:var(--od);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--o)}
+.top{border-bottom:1px solid var(--line);background:#fff8}
+.top .in{max-width:860px;margin:0 auto;padding:14px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px}
+.brand{font-weight:800;color:var(--ink);text-decoration:none}
+.brand span{color:var(--o)}
+.top nav a{margin-left:16px;color:var(--muted);text-decoration:none;font-weight:600}
+.top nav a:hover{color:var(--od)}
+main{max-width:860px;margin:0 auto;padding:28px 22px 40px}
+h1{font-size:2.3rem;line-height:1.15;margin:.2em 0 .4em;letter-spacing:-.02em}
+h2{font-size:1.45rem;margin:2.2em 0 .6em;padding-top:.6em;border-top:2px solid var(--line)}
+h3{font-size:1.15rem;margin:1.6em 0 .4em}
+hr{display:none}
+img{max-width:100%;height:auto}
+main > p:first-of-type img, .hero-img{display:block;width:min(460px,100%);margin:8px auto 24px;border-radius:14px;box-shadow:0 12px 40px rgba(60,40,20,.15)}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.93rem;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+th{background:var(--lp)}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",monospace;font-size:.88em;background:#F1EBE2;padding:.12em .36em;border-radius:5px}
+pre{background:#16130F;color:#EDE4D8;padding:16px 18px;border-radius:12px;overflow-x:auto;line-height:1.5;font-size:.86rem}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+.codehilite{background:#16130F;border-radius:12px;margin:1em 0}
+.codehilite pre{margin:0}
+blockquote{margin:1em 0;padding:.4em 1em;border-left:4px solid var(--o);background:#fff;color:#3b3631}
+.meta{background:#fff;border:1px solid var(--line);border-left:5px solid var(--o);border-radius:10px;padding:12px 16px;font-size:.95rem}
+.meta p{margin:.2em 0}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:3em;padding-top:1.2em;border-top:2px solid var(--line);font-weight:600}
+.pager a{text-decoration:none}
+footer{max-width:860px;margin:0 auto;padding:18px 22px 40px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+footer b{color:var(--od)}
+.hero{padding:10px 0 6px}
+.hero .kick{font-weight:800;letter-spacing:.14em;font-size:13px;color:var(--od)}
+.hero p.lead{font-size:1.15rem;color:#3b3631;max-width:640px}
+.bar{height:10px;background:#EFE7DC;border-radius:6px;overflow:hidden;margin:14px 0 4px;max-width:420px}
+.bar span{display:block;height:100%;background:var(--o)}
+.small{font-size:14px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;margin-top:26px}
+.card{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:var(--ink);transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(60,40,20,.12);color:var(--ink)}
+.card img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-bottom:1px solid var(--line)}
+.card .t{padding:12px 14px 14px}
+.card .d{font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--od)}
+.card .n{font-weight:700;line-height:1.3;margin-top:3px}
+.card .l{font-size:13px;color:var(--muted);margin-top:4px}
+@media (max-width:600px){body{font-size:16px}h1{font-size:1.8rem}.top nav a{margin-left:10px}}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #49483e }
+.codehilite { background: #272822; color: #F8F8F2 }
+.codehilite .c { color: #959077 } /* Comment */
+.codehilite .err { color: #ED007E; background-color: #1E0010 } /* Error */
+.codehilite .esc { color: #F8F8F2 } /* Escape */
+.codehilite .g { color: #F8F8F2 } /* Generic */
+.codehilite .k { color: #66D9EF } /* Keyword */
+.codehilite .l { color: #AE81FF } /* Literal */
+.codehilite .n { color: #F8F8F2 } /* Name */
+.codehilite .o { color: #FF4689 } /* Operator */
+.codehilite .x { color: #F8F8F2 } /* Other */
+.codehilite .p { color: #F8F8F2 } /* Punctuation */
+.codehilite .ch { color: #959077 } /* Comment.Hashbang */
+.codehilite .cm { color: #959077 } /* Comment.Multiline */
+.codehilite .cp { color: #959077 } /* Comment.Preproc */
+.codehilite .cpf { color: #959077 } /* Comment.PreprocFile */
+.codehilite .c1 { color: #959077 } /* Comment.Single */
+.codehilite .cs { color: #959077 } /* Comment.Special */
+.codehilite .gd { color: #FF4689 } /* Generic.Deleted */
+.codehilite .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+.codehilite .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #FF4689 } /* Generic.Error */
+.codehilite .gh { color: #F8F8F2 } /* Generic.Heading */
+.codehilite .gi { color: #A6E22E } /* Generic.Inserted */
+.codehilite .go { color: #66D9EF } /* Generic.Output */
+.codehilite .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #959077 } /* Generic.Subheading */
+.codehilite .gt { color: #66D9EF } /* Generic.Traceback */
+.codehilite .kc { color: #66D9EF } /* Keyword.Constant */
+.codehilite .kd { color: #66D9EF } /* Keyword.Declaration */
+.codehilite .kn { color: #FF4689 } /* Keyword.Namespace */
+.codehilite .kp { color: #66D9EF } /* Keyword.Pseudo */
+.codehilite .kr { color: #66D9EF } /* Keyword.Reserved */
+.codehilite .kt { color: #66D9EF } /* Keyword.Type */
+.codehilite .ld { color: #E6DB74 } /* Literal.Date */
+.codehilite .m { color: #AE81FF } /* Literal.Number */
+.codehilite .s { color: #E6DB74 } /* Literal.String */
+.codehilite .na { color: #A6E22E } /* Name.Attribute */
+.codehilite .nb { color: #A6E22E } /* Name.Builtin */
+.codehilite .nc { color: #A6E22E } /* Name.Class */
+.codehilite .no { color: #66D9EF } /* Name.Constant */
+.codehilite .nd { color: #A6E22E } /* Name.Decorator */
+.codehilite .ni { color: #F8F8F2 } /* Name.Entity */
+.codehilite .ne { color: #A6E22E } /* Name.Exception */
+.codehilite .nf { color: #A6E22E } /* Name.Function */
+.codehilite .nl { color: #F8F8F2 } /* Name.Label */
+.codehilite .nn { color: #F8F8F2 } /* Name.Namespace */
+.codehilite .nx { color: #A6E22E } /* Name.Other */
+.codehilite .py { color: #F8F8F2 } /* Name.Property */
+.codehilite .nt { color: #FF4689 } /* Name.Tag */
+.codehilite .nv { color: #F8F8F2 } /* Name.Variable */
+.codehilite .ow { color: #FF4689 } /* Operator.Word */
+.codehilite .pm { color: #F8F8F2 } /* Punctuation.Marker */
+.codehilite .w { color: #F8F8F2 } /* Text.Whitespace */
+.codehilite .mb { color: #AE81FF } /* Literal.Number.Bin */
+.codehilite .mf { color: #AE81FF } /* Literal.Number.Float */
+.codehilite .mh { color: #AE81FF } /* Literal.Number.Hex */
+.codehilite .mi { color: #AE81FF } /* Literal.Number.Integer */
+.codehilite .mo { color: #AE81FF } /* Literal.Number.Oct */
+.codehilite .sa { color: #E6DB74 } /* Literal.String.Affix */
+.codehilite .sb { color: #E6DB74 } /* Literal.String.Backtick */
+.codehilite .sc { color: #E6DB74 } /* Literal.String.Char */
+.codehilite .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #E6DB74 } /* Literal.String.Doc */
+.codehilite .s2 { color: #E6DB74 } /* Literal.String.Double */
+.codehilite .se { color: #AE81FF } /* Literal.String.Escape */
+.codehilite .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+.codehilite .si { color: #E6DB74 } /* Literal.String.Interpol */
+.codehilite .sx { color: #E6DB74 } /* Literal.String.Other */
+.codehilite .sr { color: #E6DB74 } /* Literal.String.Regex */
+.codehilite .s1 { color: #E6DB74 } /* Literal.String.Single */
+.codehilite .ss { color: #E6DB74 } /* Literal.String.Symbol */
+.codehilite .bp { color: #A6E22E } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #A6E22E } /* Name.Function.Magic */
+.codehilite .vc { color: #F8F8F2 } /* Name.Variable.Class */
+.codehilite .vg { color: #F8F8F2 } /* Name.Variable.Global */
+.codehilite .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+.codehilite .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+.codehilite .il { color: #AE81FF } /* Literal.Number.Integer.Long */</style>
+</head><body>
+<header class="top"><div class="in"><a class="brand" href="../">AI Engineering <span>· 90 days</span></a>
+<nav><a href="../">All days</a><a href="../plan/">Plan</a><a href="https://github.com/bishnoimukesh/ai-learning-post">GitHub</a></nav></div></header>
+<main>
+<h1>Day 13: AI Agents</h1>
+<p><img alt="Day 13 infographic" src="image.png" /></p>
+<div class="meta"><p><strong>Roadmap Section:</strong> Introduction → AI Agents (with Agents Use Cases)<br><strong>Difficulty:</strong> Beginner<br><strong>Learning Objective:</strong> Explain what an AI agent is, how the decide → act → observe loop works, how agents differ from workflows, and why limits and guardrails matter.</p></div>
+<hr />
+<h2>1. Understand the Topic</h2>
+<p>So far, the LLM has only produced <strong>text</strong>. RAG (Day 11) gave it the right information first, but your code still decided every step. An <strong>agent</strong> lets the model decide <em>what to do next</em>, including calling tools, and keeps going until the task is done.</p>
+<p>The roadmap describes agents as autonomous systems that can perceive their environment, make decisions and take actions to achieve specific goals, often interacting with external systems, users or other agents.</p>
+<h3>The loop at the heart of every agent</h3>
+<div class="codehilite"><pre><span></span><code>goal ──► DECIDE (LLM picks: call a tool, or answer)
+            │
+            ├─► ACT (your code runs the tool: search, API call, calculator, database…)
+            │
+            └─► OBSERVE (the result goes back into the LLM's context) ──► repeat
+</code></pre></div>
+
+<p>The LLM never runs anything itself. It <em>requests</em> a tool call (a name plus arguments), your code executes it, and the result is added to the conversation for the next decision. This is called <strong>tool use</strong> or <strong>function calling</strong> (Day 66 goes deeper).</p>
+<h3>Agents vs workflows</h3>
+<p>Anthropic's widely cited guide <em>Building effective agents</em> puts both under "agentic systems", with an important distinction:
+- <strong>Workflows:</strong> LLMs and tools orchestrated through <strong>predefined code paths</strong>. <em>You</em> decide the steps (for example, "look up the order, then check the shipping policy").
+- <strong>Agents:</strong> the LLM <strong>dynamically directs its own process and tool use</strong>. <em>The model</em> decides the steps.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Workflow</th>
+<th>Agent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Who decides the steps</td>
+<td>Your code</td>
+<td>The model</td>
+</tr>
+<tr>
+<td>Predictability</td>
+<td>High</td>
+<td>Lower</td>
+</tr>
+<tr>
+<td>Cost &amp; latency</td>
+<td>Lower, known in advance</td>
+<td>Higher, varies per task</td>
+</tr>
+<tr>
+<td>Best for</td>
+<td>Well-defined tasks with known steps</td>
+<td>Open-ended tasks where steps can't be known upfront</td>
+</tr>
+</tbody>
+</table>
+<p>The guide's advice: start with the simplest solution, and add complexity only when it's clearly needed. Many "agent" problems are really workflows.</p>
+<h3>What an agent is made of</h3>
+<ul>
+<li><strong>A model</strong> that can reason about which action to take.</li>
+<li><strong>Tools</strong> with clear names, descriptions and input formats (search, APIs, code execution, databases).</li>
+<li><strong>Instructions</strong> (a system prompt) describing the goal, rules and when to stop.</li>
+<li><strong>Memory / state:</strong> the history of actions and observations (Days 35–38).</li>
+<li><strong>Guardrails:</strong> step limits, cost limits, permissions, and human approval for risky actions.</li>
+</ul>
+<h3>Why guardrails aren't optional</h3>
+<p>An agent can:
+- <strong>Loop:</strong> keep calling tools without making progress.
+- <strong>Pick the wrong tool, or pass wrong arguments.</strong>
+- <strong>Act on bad information</strong>, including malicious text inside tool results (prompt injection, Day 39).
+- <strong>Cost a lot:</strong> every step is another LLM call with a growing context (Day 7).</p>
+<p>So agents need a <strong>maximum number of steps</strong>, input validation on every tool, least-privilege access, logging of every step, and a human in the loop for anything irreversible (sending emails, payments, deleting data).</p>
+<h3>Use cases</h3>
+<p>Customer support (look up orders, issue refunds within policy), coding assistants, research (search, read, summarize), data analysis (query, compute, chart), and workflow automation across business tools.</p>
+<hr />
+<h2>2. Key Takeaways</h2>
+<ol>
+<li><strong>An agent is an LLM using tools in a loop:</strong> decide → act → observe → repeat, until it can answer. The model requests tool calls; your code executes them and feeds back the results.</li>
+<li><strong>Workflows vs agents:</strong> in a workflow your code fixes the steps; in an agent the model chooses them. Start simple. Use an agent only when the steps can't be known in advance.</li>
+<li><strong>Guardrails are part of the design:</strong> step limits, validated tool inputs, least privilege, logging, and human approval for risky actions. Without them, agents loop, misuse tools and run up costs.</li>
+</ol>
+<hr />
+<h2>3. Practical Implementation</h2>
+<p><strong>Mini-project: an agent loop with three tools</strong> (<a href="https://github.com/bishnoimukesh/ai-learning-post/blob/main/day-13/agent_loop.py"><code>agent_loop.py</code></a>)</p>
+<p>A support agent for <strong>Brewly</strong> (the made-up company from Day 11) with:
+- <code>search_docs(query)</code>: TF-IDF search over help-center docs
+- <code>lookup_order(order_id)</code>: a fake orders database
+- <code>calculate(expression)</code>: safe arithmetic (it parses the expression instead of using <code>eval()</code>, because you never execute raw text a model produced)
+- <code>MAX_STEPS = 5</code>: the guardrail</p>
+<p>Two "brains" drive the same loop:
+- <strong>LLM brain (the real agent):</strong> with <code>OPENAI_API_KEY</code> set, the model picks tools through function calling (Responses API with <code>tools=</code>), and each <code>function_call_output</code> is fed back.
+- <strong>Scripted brain (offline stand-in):</strong> hand-written rules that imitate the decisions, so you can watch the loop run without an API. It isn't intelligent; it exists to show the mechanics.</p>
+<div class="codehilite"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>scikit-learn<span class="w"> </span>numpy<span class="w"> </span>openai
+python<span class="w"> </span>agent_loop.py<span class="w">                          </span><span class="c1"># scripted brain</span>
+<span class="nv">OPENAI_API_KEY</span><span class="o">=</span>sk-...<span class="w"> </span>python<span class="w"> </span>agent_loop.py<span class="w">    </span><span class="c1"># real LLM brain</span>
+</code></pre></div>
+
+<p>My output (scripted brain):</p>
+<div class="codehilite"><pre><span></span><code>TASK: Where is my order #1042 and when will it arrive?
+  step 1: lookup_order({'order_id': '1042'}) -&gt; {"status": "shipped", "shipped_on": "Monday 21 Dec", "items": 2}
+  step 2: search_docs({'query': 'delivery days after shipping'}) -&gt; Delivery takes 2 to 4 days after shipping within India.
+  step 3: ANSWER -&gt; ...
+  -&gt; 3 steps, 2 tool calls
+
+TASK: I'm a Gold member buying 3 bags at Rs 450 each. What do I pay?
+  step 1: search_docs({'query': 'Gold members discount'}) -&gt; Brewly Gold members get 15% off every bag ...
+  step 2: calculate({'expression': '3*450*(1-15/100)'}) -&gt; 1147.5
+  step 3: ANSWER -&gt; Total with Gold discount: Rs 1147.5
+  -&gt; 3 steps, 2 tool calls
+
+TASK: What's the weather in Pune today?
+  step 1: search_docs(...) -&gt; No relevant document found.
+  ... (same call, same result)
+  step 5: search_docs(...) -&gt; No relevant document found.
+  stopped: hit MAX_STEPS=5 without an answer
+</code></pre></div>
+
+<p>What to notice:
+- <strong>Each step's result changes the next decision.</strong> That's the "observe" part of the loop.
+- <strong>The arithmetic comes from a tool, not the model.</strong> LLMs are unreliable at exact math, and tools aren't.
+- <strong>The weather task shows the failure mode:</strong> no suitable tool, no progress, the same call repeated. Without <code>MAX_STEPS</code>, it would never stop. A real LLM would more likely say "I can't help with that", but repeated calls and loops do happen in practice, which is why the limit exists.</p>
+<p>Then try:
+- Run it with a real model and compare its tool choices with the scripted ones.
+- Add a "no progress" check: stop early if the same tool is called with the same arguments twice.
+- Add a <code>refund_order</code> tool that requires human confirmation before it runs.</p>
+<hr />
+<h2>4. Interview Preparation</h2>
+<p><strong>Q1. What is an AI agent, and how does the agent loop work?</strong>
+An AI agent is a system where an LLM decides which actions to take to reach a goal, usually by calling tools, and repeats until done. The loop:
+1. The model gets the goal, its instructions, the available tool definitions and the history.
+2. It either answers or requests a tool call (name + arguments).
+3. The application executes the tool and appends the result to the context.
+4. The model decides again.</p>
+<p>The application enforces limits (max steps, timeouts, cost) and permissions throughout.</p>
+<p><strong>Q2. What's the difference between an agent and a workflow, and how do you choose?</strong>
+In a workflow, the steps are predefined in code (for example retrieve → generate, or classify → route). The LLM fills in steps but doesn't choose the path. In an agent, the LLM chooses which steps and tools to use, and in what order, based on intermediate results.
+- <strong>Choose a workflow</strong> when the steps are known: it's cheaper, faster, more predictable and easier to test.
+- <strong>Choose an agent</strong> when tasks are open-ended and the steps depend on what's discovered along the way, and only if you can tolerate higher cost and variability and have good guardrails and evals.</p>
+<p><strong>Q3. What risks do agents introduce, and how do you mitigate them?</strong></p>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Infinite loops or no progress</td>
+<td>Max-step and no-progress limits</td>
+</tr>
+<tr>
+<td>Wrong tool or bad arguments</td>
+<td>Clear tool descriptions, input validation, safe implementations (e.g. no <code>eval</code>)</td>
+</tr>
+<tr>
+<td>Prompt injection through tool results</td>
+<td>Treat tool output as untrusted data</td>
+</tr>
+<tr>
+<td>Over-broad permissions</td>
+<td>Least privilege, scoped API keys</td>
+</tr>
+<tr>
+<td>Irreversible actions</td>
+<td>Human-in-the-loop approval</td>
+</tr>
+<tr>
+<td>High and unpredictable cost or latency</td>
+<td>Budgets and monitoring</td>
+</tr>
+<tr>
+<td>Hard to debug</td>
+<td>Log every step and evaluate on task suites</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>5. Learning Resources</h2>
+<ul>
+<li><a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents (Anthropic Engineering)</a>: workflows vs agents, common patterns, when (not) to use agents.</li>
+<li><a href="https://developers.openai.com/api/docs/guides/function-calling">Function calling guide (OpenAI)</a>: how tool calls work in the API used by the LLM brain.</li>
+<li><a href="https://docs.claude.com/en/docs/agents-and-tools/tool-use/overview">Tool use with Claude (Claude docs)</a></li>
+<li><a href="https://python.langchain.com/docs/tutorials/agents/">Build an Agent (LangChain tutorial)</a>: linked from the roadmap.</li>
+<li><a href="https://www.digitalocean.com/resources/articles/types-of-ai-agents">AI Agents and Their Types (DigitalOcean)</a>: linked from the roadmap.</li>
+<li><a href="https://youtu.be/MOyl58VF2ak">The Complete Guide to Building AI Agents for Beginners (video)</a>: linked from the roadmap.</li>
+</ul><div class="pager"><a href="../day-12/">← Day 12: Prompt Engineering</a><span></span></div>
+</main>
+<footer>Learning <b>AI Engineering</b> in public · notes, code and infographics · <a href="https://github.com/bishnoimukesh/ai-learning-post">source on GitHub</a></footer>
+</body></html>

@@ -19,8 +19,8 @@ Status: ✅ published · ⏳ next · ⬜ planned
 | 10 | Vector databases (intro) ✅ | Beginner |
 | 11 | RAG (intro) ✅ | Beginner |
 | 12 | Prompt engineering (intro) ✅ | Beginner |
-| 13 | AI agents (intro) ⏳ | Beginner |
-| 14 | AI vs AGI + common terminology recap | Beginner |
+| 13 | AI agents (intro) ✅ | Beginner |
+| 14 | AI vs AGI + common terminology recap ⏳ | Beginner |
 
 ## Phase 2: Using Pre-trained Models
 | Day | Topic | Level |
