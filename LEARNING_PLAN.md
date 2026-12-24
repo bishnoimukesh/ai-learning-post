@@ -20,12 +20,12 @@ Status: ✅ published · ⏳ next · ⬜ planned
 | 11 | RAG (intro) ✅ | Beginner |
 | 12 | Prompt engineering (intro) ✅ | Beginner |
 | 13 | AI agents (intro) ✅ | Beginner |
-| 14 | AI vs AGI + common terminology recap ⏳ | Beginner |
+| 14 | AI vs AGI + common terminology recap ✅ | Beginner |
 
 ## Phase 2: Using Pre-trained Models
 | Day | Topic | Level |
 |---|---|---|
-| 15 | Pre-trained models: benefits & limitations | Beginner |
+| 15 | Pre-trained models: benefits & limitations ⏳ | Beginner |
 | 16 | The model landscape: OpenAI, Claude, Gemini, Llama, Mistral, DeepSeek, Qwen | Beginner |
 | 17 | Choosing the right model: capabilities, context length, knowledge cut-off, cost | Beginner |
 | 18 | OpenAI-compatible APIs & OpenRouter | Beginner |
